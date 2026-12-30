@@ -3,6 +3,9 @@ import InertiaTwoMathlib.RealAlgebraicPillars
 import InertiaTwoMathlib.UnifiedTheorem
 import InertiaTwoMathlib.AllLoopCauchyBinet
 import InertiaTwoMathlib.TwoLoopEulerDeletion
+import InertiaTwoMathlib.CosmologicalConstantDichotomy
+import InertiaTwoMathlib.ThreeLoopParityZero
+import InertiaTwoMathlib.CausalAlgorithm
 
 -- Axiom hygiene audit for all real-analysis bridge + grand unified + all-loop Mathlib4 v4.16.0 theorems
 #print axioms InertiaTwoMathlib.spectral_pos_inertia_le_two_decomp
@@ -31,3 +34,12 @@ import InertiaTwoMathlib.TwoLoopEulerDeletion
 #print axioms InertiaTwoMathlib.all_loop_single_wick_frame_level0_sos_real
 #print axioms InertiaTwoMathlib.euler_cubic_deletion_identity
 #print axioms InertiaTwoMathlib.two_loop_euler_deletion_multiframe_level0_sos_real
+#print axioms InertiaTwoMathlib.desitter_symanzik_all_N_spn_real
+#print axioms InertiaTwoMathlib.ads_equal_mass_subcurvature_all_N_spn_real
+#print axioms InertiaTwoMathlib.ads3_golden_ratio_exact_horn_H5
+#print axioms InertiaTwoMathlib.three_loop_parity_zero_vanishing_real
+#print axioms InertiaTwoMathlib.three_loop_symanzik_vanishes_on_two_coords
+#print axioms InertiaTwoMathlib.reverse_cauchy_schwarz_minkowski
+#print axioms InertiaTwoMathlib.lorentzian_rank1_canonical_causal_resigning_real
+#print axioms InertiaTwoMathlib.fixed_sign_rank1_iff_two_copy_potential_real
+#print axioms InertiaTwoMathlib.lorentzian_1loop_exact_combinatorial_certificate_real
