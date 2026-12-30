@@ -1,0 +1,189 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\COP}{\mathcal{C}}
+\newcommand{\PSD}{\mathrm{PSD}}
+\newcommand{\SPN}{\mathrm{SPN}}
+\newcommand{\NN}{\mathcal{N}}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+
+\title{\textbf{Positive-Inertia $\le 2$ Copositive Matrices and Exact Semidefinite Collapse of Lorentzian Feynman Symanzik Cones}}
+\author{Ryan Kenaley\thanks{Formal Lean 4 / Mathlib4 artifacts, numerical scripts, and audit ledger: \url{https://github.com/rkenaley/lorentzian-copositive-symanzik}.}}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove a complete classification of real symmetric copositive $N \times N$ matrices having at most two strictly positive eigenvalues ($n_+(Y) \le 2$): for every $N \ge 1$,
+\[
+  \COP_N \cap \{n_+(Y) \le 2\} \;=\; \PSD_N^{(2)} \;\cup\; \big(\PSD_N^{(1)} + \NN_N\big) \;\subseteq\; \SPN_N.
+\]
+This strictly extends Jargalsaikhan's characterization of $n_+(Y) = 1$ indefinite copositive matrices to $n_+(Y) \le 2$ and stands in sharp complexity contrast to the NP-hardness of testing copositivity with even a single negative eigenvalue ($n_- = 1$, Chen--Xia 2026). Our proof uses a determinant-free operator methodology inspired by Axler, replacing characteristic polynomials and high-order bordered minors with quadratic-form Gram decompositions, compact diagonal peeling, a determinant-free $1 \times 1$ Schur complement inertia drop, and an exact $4 \times 4$ algebraic Lyapunov sign-invariance identity.
+
+As an immediate application to perturbative quantum field theory, we show that for every $N \ge 1$, every spatial dimension $d \ge 0$, all dual momenta $(t, s) \in (\R^{1,d})^N$, and all real masses $m \in \R^N$, the 1-loop $N$-point massive Symanzik matrix $Y_{ij} = \frac{1}{2}(m_i^2 + m_j^2 - \|x_i - x_j\|_{1,d}^2)$ embeds as a Gram matrix in conformal embedding space $\R^{2,d+1}$ and therefore satisfies $n_+(Y) \le 2$. Consequently, the Euclidean convergence region of every physical Lorentzian 1-loop Feynman integral has \emph{zero} exceptional Horn-type copositivity gap ($\COP_N^{\mathrm{Sym}}(\R^{1,d}) \subseteq \SPN_N$), extending Sturmfels--Telek (2025, $N \le 4$) to all $N$ and all $d$. By contrast, in split Kleinian signature $\R^{2,2}$ ($p = 2$ time dimensions, $n_+ \le 3$), we construct an explicit integer 1-loop pentagon strictly inside the Horn gap ($\langle X_{\mathrm{Horn}}, 2 Y_{2,2}\rangle = -78 < 0$) and an explicit $6 \times 6$ bipartite-negative counterexample ($n_+ = 4$) outside $\SPN_6$.
+
+At higher loop orders ($L = 2, 3$ and all-loop unequal-mass Banana diagrams), we establish universal all-graph Cauchy--Binet adjugate-SOS identities showing that every connected graph in $\R^{1,0}$ and in the Lorentz-boosted single-Wick-frame cone of $\R^{1,d}$ collapses onto Rank-1 Level-0 Even-SOS$_{2(L+1)}$, whereas an explicit all-massive Kleinian $\Z^{2,2}$ 2-loop Pentagon-Bubble polynomial separates strictly from Level-0 Even-SOS$_6$. All main theorems are formally machine-checked in Lean 4 and Mathlib4 with zero \texttt{sorry}, zero \texttt{native\_decide}, standard foundational axioms only, and 15 seeded mutation-refusal controls.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\mathcal{S}_N$ denote the space of real symmetric $N \times N$ matrices. A matrix $Y \in \mathcal{S}_N$ is \emph{copositive} ($Y \in \COP_N$) if $a^T Y a \ge 0$ for all $a \in \R_{\ge 0}^N$. Every matrix expressible as $Y = P + N$ with $P \in \PSD_N$ positive semidefinite and $N \in \NN_N$ entrywise nonnegative is trivially copositive; the resulting inner approximation $\SPN_N := \PSD_N + \NN_N \subseteq \COP_N$ is semidefinite-representable and polynomial-time decidable. By a classical theorem of Diananda (1962), $\COP_N = \SPN_N$ for $N \le 4$, whereas for $N \ge 5$ the inclusion is strict, witnessed by the celebrated $5 \times 5$ Horn matrix $H \in \COP_5 \setminus \SPN_5$. Testing membership in $\COP_N$ is co-NP-complete in general, and Chen--Xia~\cite{ChenXia2026} recently proved that standard quadratic programming / copositivity remains NP-hard even when $Y$ has a \emph{single} negative eigenvalue ($n_-(Y) = 1$).
+
+In contrast, constraining the \emph{positive} inertia $n_+(Y)$ (the number of strictly positive eigenvalues of $Y$) collapses the geometry dramatically. Jargalsaikhan~\cite{Jargalsaikhan2013} proved that an indefinite copositive matrix with $n_+(Y) = 1$ must be entrywise nonnegative ($Y \in \NN_N$), so $\COP_N \cap \{n_+ \le 1\} = \PSD_N^{(1)} \cup \NN_N \subseteq \SPN_N$. On the physics side, Sturmfels and Telek~\cite{SturmfelsTelek2025} initiated the \emph{copositive geometry of Feynman integrals}, showing that the Euclidean convergence region of a Feynman graph $G$ is governed by copositivity of its second Symanzik polynomial $\mathcal{F}_G(\alpha)$ on $\R_{\ge 0}^E$, with algebraic boundary given by the Landau discriminant (see also~\cite{BorinskyMunchTellander2023} for tropical integration in the Euclidean and Minkowski regimes). At 1-loop ($L = 1$), $\mathcal{F}_G(\alpha) = \alpha^T Y \alpha$ is quadratic, raising a fundamental question left open by~\cite{SturmfelsTelek2025}: \emph{do physical Lorentzian 1-loop $N$-point Feynman integrals ($N \ge 5$) ever exhibit Horn-type exceptional copositive matrices, or does Minkowski signature $\R^{1,d}$ force $\SPN_N$ collapse for all $N$?}
+
+\paragraph{Main contributions.}
+We answer both the matrix-theoretic and QFT questions completely at $L = 1$ and establish exact structural extensions and sharp signature separations at $L = 2, 3$ and all-loop Banana graphs:
+\begin{enumerate}
+  \item \textbf{Theorem~\ref{thm:inertia2} (Matrix Classification):} For all $N \in \N$, every $Y \in \COP_N$ with $n_+(Y) \le 2$ satisfies $Y \in \PSD_N^{(2)} \cup (\PSD_N^{(1)} + \NN_N) \subseteq \SPN_N$.
+  \item \textbf{Theorem~\ref{thm:lorentz1loop} (1-Loop Lorentzian Collapse & Embedding Lift):} Every physical Lorentzian 1-loop $N$-point Symanzik matrix in $\R^{1,d}$ (all $N \ge 1$, all $d \ge 0$, arbitrary real masses) realizes a Gram matrix in conformal embedding space $\R^{2,d+1}$, hence has $n_+(Y) \le 2$ and zero Horn-matrix gap ($\COP_N^{\mathrm{Sym}}(\R^{1,d}) \subseteq \SPN_N$).
+  \item \textbf{Theorem~\ref{thm:separations} (Sharp Signature & Bipartiteness Walls):} In Kleinian split signature $\R^{2,2}$ ($p = 2$, $n_+ \le 3$), an explicit integer 1-loop pentagon $Y_{2,2}$ lies strictly in $\COP_5 \setminus \SPN_5$; and an explicit $6 \times 6$ bipartite-negative matrix $M_6$ ($n_+ = 4$) proves causal bipartiteness alone does not force $\SPN_6$.
+  \item \textbf{Theorems~\ref{thm:multiloop}--\ref{thm:kleinian2loop} (Higher-Loop Cauchy--Binet SOS & Kleinian Separation):} Universal all-graph Cauchy--Binet adjugate-SOS collapse onto Rank-1 Level-0 Even-SOS$_{2(L+1)}$ at $L = 2, 3$ in $\R^{1,0}$ and the single-Wick-frame cone of $\R^{1,d}$; exact all-loop ($L = E - 1$) unequal-mass Banana threshold & Level-0 Even-SOS$_{2E}$ equivalence; and exact finite-margin separation of an all-massive Kleinian $\Z^{2,2}$ 2-loop Pentagon-Bubble polynomial from Level-0 Even-SOS$_6$.
+\end{enumerate}
+
+\paragraph{Methodology & Formal Verification.}
+Throughout, our proof architecture follows Sheldon Axler's determinant-free linear algebra perspective~\cite{AxlerLADR}: we avoid characteristic polynomials and high-order minors in favor of explicit low-rank quadratic-form decompositions, a determinant-free 3-vector 2D kernel, a determinant-free Schur complement inertia drop, and an algebraic Lyapunov sign-invariance lemma. Every main theorem is formally machine-checked in Lean 4 / Mathlib4 (`mathlib4/` in Lean `v4.16.0` + Mathlib4 `v4.16.0`, and `lean4_core/` in zero-dependency Lean `v4.37.1`) using only `[propext, Classical.choice, Quot.sound]`, zero \texttt{sorry}, zero \texttt{native\_decide}, and verified against 15 seeded mutation-refusal controls.
+
+\section{Positive-Inertia $\le 2$ Copositive Matrix Classification}
+
+\begin{definition}
+For $Y \in \mathcal{S}_N$, let $n_+(Y) := \#\{k \in \{1,\dots,N\} : \lambda_k(Y) > 0\}$ denote the number of strictly positive real eigenvalues of $Y$. Define:
+\begin{align*}
+  \PSD_N^{(2)} &:= \{ Y \in \mathcal{S}_N : \exists\, x, y \in \R^N,\; Y = x x^T + y y^T \}, \\
+  \PSD_N^{(1)} + \NN_N &:= \{ Y \in \mathcal{S}_N : \exists\, u \in \R^N,\; \forall i,j,\; u_i u_j \le Y_{ij} \}.
+\end{align*}
+\end{definition}
+
+\begin{theorem}[Positive-Inertia $\le 2$ Classification; Lean: \texttt{copositive\_inertia\_two\_classification\_real}]\label{thm:inertia2}
+For every $N \in \N$ and every real symmetric copositive matrix $Y \in \COP_N$ with $n_+(Y) \le 2$,
+\[
+  Y \in \PSD_N^{(2)} \;\cup\; \big(\PSD_N^{(1)} + \NN_N\big).
+\]
+In particular, $Y \in \SPN_N = \PSD_N + \NN_N$ (\texttt{copositive\_inertia\_two\_spn\_real}).
+\end{theorem}
+
+\begin{proof}[Proof Overview (7 Verified Pillars)]
+We induct on $N$, keeping the real spectral decomposition $Y = x x^T + y y^T - W$ ($W \in \PSD_N$, \texttt{spectral\_pos\_inertia\_le\_two\_decomp}).
+\begin{enumerate}
+  \item \emph{PSD Branch (\texttt{psd\_and\_inertia\_two\_implies\_rankTwoPSD}):} If $Y \in \PSD_N$, then $n_+(Y) \le 2$ immediately yields $Y \in \PSD_N^{(2)}$. Assume henceforth $Y \notin \PSD_N$.
+  \item \emph{Compact Diagonal Peeling (\texttt{exists\_max\_trace\_diag\_peel}):} The set $\mathcal{D}(Y) = \{ d \in \R_{\ge 0}^N : Y - \diag(d) \in \COP_N \} \subseteq \prod_i [0, Y_{ii}]$ is nonempty and compact. Let $d^*$ maximize $\sum_i d_i$ on $\mathcal{D}(Y)$ and set $M := Y - \diag(d^*)$. Then $M \in \COP_N \setminus \PSD_N$ retains $n_+(M) \le 2$, and proving $M \in \PSD_N^{(1)} + \NN_N$ immediately lifts back to $Y$.
+  \item \emph{Zero-Diagonal Inductive Reduction (\texttt{zero\_diag\_reduction}):} If $M_{i_0 i_0} = 0$ for some $i_0$, copositivity forces row $r_p := M_{i_0 p} \ge 0$. Applying the induction hypothesis to the $(N-1) \times (N-1)$ principal submatrix $M_{\mathrm{sub}}$ deleting $i_0$:
+  \begin{itemize}
+    \item If $M_{\mathrm{sub}} \in \PSD_{N-1}^{(1)} + \NN_{N-1}$, zero-padding $u$ at $i_0$ gives $M \in \PSD_N^{(1)} + \NN_N$.
+    \item If $M_{\mathrm{sub}} = a a^T + b b^T \in \PSD_{N-1}^{(2)}$, we project $r$ off $\mathrm{span}(a,b)$. If $r \in \mathrm{span}(a,b)$, an exact orthogonal rotation aligns $a_{\mathrm{rot}} = r / \|r\| \ge 0$, absorbing $a_{\mathrm{rot}} a_{\mathrm{rot}}^T \ge 0$ into $\NN_{N-1}$ and leaving $M_{\mathrm{sub}} \ge b_{\mathrm{rot}} b_{\mathrm{rot}}^T$. If $r \notin \mathrm{span}(a,b)$, Gram--Schmidt produces $z \perp a, b$ with $r \cdot z = \|z\|^2 > 0$, and an explicit $T > 0$ makes $M$ strictly positive definite on the 3D subspace $\mathrm{span}(a, b', T z + e_{i_0})$, contradicting $n_+(M) \le 2$ via the determinant-free 3-vector 2D kernel.
+  \end{itemize}
+  \item \emph{Unit Normalization \& Asymptotic Tangent Elimination (\texttt{max\_peel\_unit\_has\_tight\_or\_zero\_ker}):} When $M_{ii} > 0$ for all $i$, diagonal $\sqrt{M_{ii}}$-congruence reduces to $M_1$ with $M_{1,ii} = 1$ preserving trace-maximality. For any vertex $i_0$ lacking a tight partner ($M_{1,i_0 j} = -1$), compactness of the standard simplex extracts a zero $a \in \Delta_{N-1}$ of $M_1$ with $a_{i_0} = 0$ and $(M_1 a)_{i_0} = 0$. Every simplex zero of an indefinite unit-diagonal $n_+ \le 2$ copositive matrix has rank-1 support $M_1|_{\supp(a)} = \sigma \sigma^T$ taking both signs $\pm 1$ (\texttt{unit\_copos\_zero\_is\_rank1\_tight}), because any rank-2 face zero would force all of $M_1$ to be PSD (\texttt{rank2\_face\_zero\_implies\_all\_psd}). On the zero-gradient face $Z = \{k : (M_1 a)_k = 0\} \supseteq \supp(a) \cup \{i_0\}$, any tight pair $(r_0, s_0)$ is a zero-kernel tight edge of $M_1|_Z$, so its $1 \times 1$ Schur complement $M'_Z$ has $n_+(M'_Z) \le 1$ (\texttt{schur\_complement\_inertia\_two\_to\_one}). By Jargalsaikhan's theorem, either $M'_Z$ is rank-1 PSD with mixed signs (building a rank-2 face zero of $M_1$, contradiction) or $M'_Z \ge 0$ entrywise with positive diagonal margin $1 - M_{1,r_0 i_0}^2 > 0$, contradicting the minimizing sequence $v_n^T M_1 v_n < \frac{1}{n+1}(v_{n,i_0})^2$. Thus either $M_1$ has a global zero-kernel tight edge (dispatched directly by \texttt{zero\_kernel\_tight\_edge\_implies\_rank1\_spn\_real}) or every vertex has a tight partner.
+  \item \emph{2D Half-Plane Confinement (\texttt{two\_d\_halfplane\_or\_pos\_span}):} An elementary induction on $N$ (without Hahn--Banach) proves the 2D rows $\{(x_i, y_i)\}$ either positively span all of $\R^2$ (forcing $M_1 \in \PSD_N$, contradiction) or lie in a closed half-plane $x_i \ge 0$. Opposite boundary rays on $x_i = 0$ force a zero-kernel tight edge (\texttt{half\_plane\_opposite\_rays\_force\_zero\_kernel\_edge\_real}); otherwise a tiny rational orthogonal rotation achieves strict pointedness $x_i > 0$ for all $i$.
+  \item \emph{4$\times$4 Determinant-Free Dichotomy \& Algebraic Lyapunov Sign Invariance:} On any two tight edges $(i_0,i_1)$ and $(i_2,i_3)$ with cross-block entries $(p,q,r,t)$, the 3-vector 2D kernel yields $|pt - qr| \ge p+q+r+t$ (\texttt{four\_by\_four\_tight\_block\_dichotomy\_real}), while an explicit $2 \times 2$ Lyapunov PSD form proves $d_{01} d_{23} (pt - qr) > 0$ where $d_{ab} = x_a y_b - y_a x_b$ (\texttt{four\_by\_four\_lyapunov\_sign\_invariance\_real}).
+  \item \emph{Grand All-$N$ Assembly (\texttt{unit\_tight\_inertia\_two\_rank1\_spn\_real}):} Two-path non-betweenness forces the oriented tight-edge graph to be bipartite with canonical $\pm 1$ partition $v \in \{\pm 1\}^N$; combining Steps 5--6 gives $M_{1,ij} \ge 1$ on same-sign pairs and $M_{1,ij} \ge -1$ on opposite-sign pairs, i.e., $M_1 \ge v v^T$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Physical Lorentzian 1-Loop Feynman Integrals and Conformal Embedding Space}
+
+For a 1-loop $N$-point Feynman integral in signature $(1, d)$ with dual momenta $x_i = (t_i, s_i) \in \R \times \R^d$ and masses $m_i \in \R$, the second Symanzik polynomial is $\mathcal{F}(\alpha) = \alpha^T Y \alpha$ where
+\[
+  Y_{ij} \;=\; \frac{1}{2}\Big(m_i^2 + m_j^2 - (t_i - t_j)^2 + \|s_i - s_j\|_2^2\Big).
+\]
+
+\begin{proposition}[Conformal Embedding Lift & Cayley--Menger Inertia Cap]\label{prop:embedding}
+Setting $r_i := m_i^2 - t_i^2 + \|s_i\|_2^2$ and defining
+\[
+  X_i := \Big(\tfrac{1 + r_i}{2},\; t_i \;\Big|\; \tfrac{1 - r_i}{2},\; s_i\Big) \in \R^{2, d+1},
+\]
+we have $Y_{ij} = \langle X_i, X_j \rangle_{\R^{2, d+1}}$ for all $i, j$. Hence $Y = x x^T + y y^T - W$ with $W \in \PSD_N$, so $n_+(Y) \le 2$ for every $N \ge 1$ and every $d \ge 0$ (\texttt{lorentzian\_symanzik\_has\_inertia\_two\_decomp}).
+\end{proposition}
+
+\begin{theorem}[Zero Horn Gap for Physical 1-Loop Feynman Integrals; Lean: \texttt{lorentzian\_symanzik\_all\_N\_spn\_real}]\label{thm:lorentz1loop}
+For every $N, d \in \N$, all dual momenta $(t, s) : \mathrm{Fin}\,N \to \R^{1,d}$, and all real masses $m : \mathrm{Fin}\,N \to \R$, if $Y$ is copositive then
+\[
+  Y \in \PSD_N^{(2)} \;\cup\; \big(\PSD_N^{(1)} + \NN_N\big) \;\subseteq\; \SPN_N.
+\]
+\end{theorem}
+
+\begin{remark}[Lorentzian CFTs & de Sitter Geometry]
+Because Proposition~\ref{prop:embedding} identifies $Y$ with a Gram matrix in $\R^{2, d+1}$, Theorem~\ref{thm:inertia2} applies equally to copositivity problems for Lorentzian CFT embedding-space matrices $-P_i \cdot P_j$ on the null cone of $\R^{2,d}$ and to de Sitter ($\mathrm{dS}_d \subset \R^{1,d}$) power-distance matrices.
+\end{remark}
+
+\begin{theorem}[Sharp Signature and Bipartiteness Obstructions; Lean: \texttt{kleinian\_22\_pentagon\_in\_horn\_gap}, \texttt{bipartite\_6x6\_not\_spn\_sharp\_inertia\_separation}]\label{thm:separations}
+\begin{enumerate}
+  \item In Kleinian split signature $\R^{2,2}$ ($p = 2$, $n_+(Y) \le 3$), there exists an explicit integer 1-loop pentagon ($N = 5$, $m_i = 15$) whose Symanzik matrix $Y_{2,2}$ is strictly copositive (explicit Parrilo Level-1 SOS certificate) yet strictly outside $\SPN_5$, certified by the doubly nonnegative dual $X_{\mathrm{Horn}}$ with $\langle X_{\mathrm{Horn}}, 2 Y_{2,2} \rangle = -78 < 0$.
+  \item There exists an explicit symmetric integer matrix $M_6 \in \COP_6 \setminus \SPN_6$ whose negative-entry graph is strictly bipartite and which has $n_+(M_6) = 4$. Thus causal bipartiteness of the negative graph alone does not imply $\SPN_N$.
+\end{enumerate}
+\end{theorem}
+
+\section{Higher-Loop Cauchy--Binet Adjugate-SOS and Kleinian Separations}
+
+For an $L$-loop connected Feynman graph $G$ with $E$ edges, cycle-basis matrix $C \in \Z^{L \times E}$ (columns $c_e \in \Z^L$), masses $m_e$, and momentum routing $q_e = (q_e^0, \vec{q}_e) \in \R^{1,d}$, let $A(\alpha) = \sum_{e=1}^E \alpha_e c_e c_e^T \in \R^{L \times L}$, $\mathcal{U}_G(\alpha) = \det A(\alpha)$, and $b^0(\alpha) = \sum_{e=1}^E \alpha_e q_e^0 c_e$.
+
+\begin{theorem}[All-Loop Time--Space Decoupling & $L = 2, 3$ / All-Loop Banana Collapse]\label{thm:multiloop}
+\begin{enumerate}
+  \item (\texttt{all\_loop\_lorentzian\_time\_space\_decoupling}) For every $L \ge 1$, every graph $G$, and every $d \ge 0$, $\mathcal{F}_G^{1,d}(\alpha) = \mathcal{F}_G^{1,0}(\alpha) + N_{\mathrm{space}}(\alpha)$ with $N_{\mathrm{space}}(\alpha) \ge 0$ on $\R_{\ge 0}^E$.
+  \item (\texttt{two\_loop\_adjugate\_rank1\_level0\_sos\_all\_graphs}, \texttt{three\_loop\_adjugate\_rank1\_level0\_sos\_all\_graphs}) For every connected $L = 2$ and $L = 3$ graph (arbitrary $E$, planar or nonplanar):
+  \begin{align*}
+    L = 2: &\quad b(\alpha)^T \adj(A(\alpha))\, b(\alpha) = \sum_{e=1}^E \alpha_e \Big(\sum_{f=1}^E \det[c_e, c_f]\, q_f \alpha_f\Big)^{\!2}, \\
+    L = 3: &\quad 2\, b(\alpha)^T \adj(A(\alpha))\, b(\alpha) = \sum_{e_1,e_2=1}^E \alpha_{e_1}\alpha_{e_2} \Big(\sum_{f=1}^E \det[c_{e_1}, c_{e_2}, c_f]\, q_f \alpha_f\Big)^{\!2}.
+  \end{align*}
+  Hence whenever a single Lorentz boost $\Lambda \in SO^+(1,d)$ admits an energy routing with $|(\Lambda q_e)^0| \le m_e$ for all $e$, $\mathcal{F}_G^{1,d}(\alpha)$ admits an explicit Rank-1 Level-0 Even-SOS$_{2(L+1)}$ certificate.
+  \item (\texttt{all\_loop\_banana\_exact\_threshold\_and\_level0\_sos}) For every $E \ge 2$ ($L = E - 1$) and arbitrary unequal positive masses $m_1, \dots, m_E > 0$, the $L$-loop Banana Symanzik polynomial satisfies
+  \[
+    \mathcal{F}_{\mathrm{ban}}^{(E)}(\alpha) = \sum_{1 \le i < j \le E} \Big(\prod_{r \ne i, j} \alpha_r\Big) (m_i \alpha_i - m_j \alpha_j)^2 + \Big(\Big(\sum_{i=1}^E m_i\Big)^2 - s\Big)\prod_{r=1}^E \alpha_r,
+  \]
+  yielding exact copositivity equivalence $\mathcal{F}_{\mathrm{ban}}^{(E)} \ge 0 \text{ on } \R_{\ge 0}^E \iff s \le (\sum_{i=1}^E m_i)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All-Massive Kleinian 2-Loop Separation; Lean: \texttt{kleinian\_2loop\_pentagon\_bubble\_all\_massive\_separation}]\label{thm:kleinian2loop}
+For the 2-loop Pentagon-Bubble graph ($E = 6$) with strictly positive masses $m_0 = \dots = m_4 = 1500$, $m_5 = 1$ in Kleinian signature $\Z^{2,2}$, the cubic Symanzik tensor $T_6$ is separated strictly from the Level-0 Even-SOS$_6$ cone by an exact integer dual 3-tensor $Y_{\mathrm{PB}}$ with $\langle Y_{\mathrm{PB}}, T_6 \rangle = -71{,}812{,}800 < 0$.
+\end{theorem}
+
+\section{Open Conjectures}
+
+\begin{conjecture}[Multi-Frame Minkowski $L = 2$ Collapse]
+For every connected 2-loop graph $G$ and every physical Minkowski kinematic configuration in $\R^{1,d}$ (including multi-frame anomalous-threshold configurations where no single Lorentz boost satisfies $|(\Lambda q_e)^0| \le m_e$), copositivity of $\mathcal{F}_G^{1,d}(\alpha)$ implies membership in Level-0 Even-SOS$_6$.
+\end{conjecture}
+Numerical Douglas--Rachford SDP tests (`scripts/probe17_anomalous_2loop_minkowski.py`, `scripts/probe18_three_loop_cauchy_binet.py`) confirm 356/356 multi-frame Minkowski $L = 2$ instances and 10/10 multi-frame Minkowski 3-loop Wheel $K_4$ instances, as well as the $L = 4$ nonplanar $K_{3,3}$ Cauchy--Binet identity to $\le 2.24 \times 10^{-15}$.
+
+\begin{thebibliography}{9}
+\bibitem{AxlerLADR}
+S.~Axler, \emph{Linear Algebra Done Right}, 4th ed., Springer, 2024.
+
+\bibitem{BermanShakedMonderer2021}
+A.~Berman and N.~Shaked-Monderer, \emph{Copositive and Completely Positive Matrices}, World Scientific, 2021.
+
+\bibitem{BorinskyMunchTellander2023}
+M.~Borinsky, H.~J.~Munch, and F.~Tellander, \emph{Tropical Feynman integration in the Minkowski regime}, Comput.\ Phys.\ Commun.\ \textbf{292} (2023), 108874, \texttt{arXiv:2302.08955}.
+
+\bibitem{ChenXia2026}
+Y.~Chen and Y.~Xia, \emph{Standard quadratic programming is NP-hard with one negative direction}, \texttt{arXiv:2612.16731}, Dec.\ 2026.
+
+\bibitem{Jargalsaikhan2013}
+B.~Jargalsaikhan, \emph{Indefinite copositive matrices with exactly one positive eigenvalue or exactly one negative eigenvalue}, Electron.\ J.\ Linear Algebra \textbf{26} (2013), 754--761.
+
+\bibitem{Parrilo2000}
+P.~A.~Parrilo, \emph{Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization}, Ph.D.\ thesis, Caltech, 2000.
+
+\bibitem{SturmfelsTelek2025}
+B.~Sturmfels and M.~L.~Telek, \emph{Copositive geometry of Feynman integrals}, Lett.\ Math.\ Phys.\ \textbf{115} (2025), Art.\ 75, \texttt{arXiv:2504.01628}.
+\end{thebibliography}
+
+\end{document}

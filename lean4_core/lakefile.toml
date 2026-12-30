@@ -1,0 +1,6 @@
+name = "lorentzian_symanzik"
+version = "1.0.0"
+defaultTargets = ["LorentzianSymanzik"]
+
+[[lean_lib]]
+name = "LorentzianSymanzik"

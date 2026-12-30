@@ -1,0 +1,89 @@
+# Lorentzian Copositive Symanzik Cones (`lorentzian-copositive-symanzik`)
+
+**Machine-checked Lean 4 & Mathlib4 formalization of the positive-inertia $\le 2$ copositive matrix classification, exact SDP collapse of physical Lorentzian 1-loop $N$-point Feynman Symanzik cones, higher-loop ($L = 2, 3$ & all-loop Banana) Cauchy–Binet adjugate-SOS identities, and sharp Kleinian $\mathbb{R}^{2,2}$ separations.**
+
+---
+
+## Core Results (100% Class A — Zero `sorry`, Zero `native_decide`, Standard Axioms Only)
+
+### 1. Real Positive-Inertia $\le 2$ Copositive Matrix Classification (`mathlib4/`)
+- **`copositive_inertia_two_classification_real`** ([UnifiedTheorem.lean](mathlib4/InertiaTwoMathlib/UnifiedTheorem.lean)):
+  For **every** $N \in \mathbb{N}$ and **every** real symmetric copositive $N \times N$ matrix $Y \in \mathcal{C}_N$ with at most two strictly positive eigenvalues ($n_+(Y) \le 2$ via Mathlib's `Matrix.IsHermitian.eigenvalues`):
+  $$Y \in \mathrm{PSD}_N^{(2)} \;\cup\; \big(\mathrm{PSD}_N^{(1)} + \mathcal{N}_N\big) \;\subseteq\; \mathrm{SPN}_N = \mathrm{PSD}_N + \mathcal{N}_N.$$
+  This strictly extends Jargalsaikhan (2013, *ELA* 26, $n_+(Y) = 1$) to $n_+(Y) \le 2$ across all dimensions $N \ge 1$ and stands in sharp complexity contrast to Chen & Xia (Dec 2026, `arXiv:2612.16731`), who proved copositivity with even one negative eigenvalue ($n_- = 1$) is NP-hard.
+
+### 2. Zero Horn-Matrix Gap for Physical Lorentzian 1-Loop Feynman Integrals (`mathlib4/` & `lean4_core/`)
+- **`lorentzian_symanzik_all_N_spn_real`** ([UnifiedTheorem.lean](mathlib4/InertiaTwoMathlib/UnifiedTheorem.lean)):
+  For **every** $N \in \mathbb{N}$, **every** spatial dimension $d \in \mathbb{N}$, all dual momenta $(t, s) : \mathrm{Fin}\,N \to \mathbb{R}^{1,d}$, and all real masses $m : \mathrm{Fin}\,N \to \mathbb{R}$, the 1-loop $N$-point Symanzik matrix
+  $$Y_{ij} = \frac{1}{2}\Big(m_i^2 + m_j^2 - (t_i - t_j)^2 + \sum_{k=1}^d (s_{ik} - s_{jk})^2\Big)$$
+  satisfies $n_+(Y) \le 2$ (equivalently, $Y_{ij} = \langle X_i, X_j \rangle_{\mathbb{R}^{2,d+1}}$ in conformal embedding space $\mathbb{R}^{2,d+1}$), and therefore:
+  $$Y \in \mathcal{C}_N \;\implies\; Y \in \mathrm{PSD}_N^{(2)} \cup (\mathrm{PSD}_N^{(1)} + \mathcal{N}_N) \;\subseteq\; \mathrm{SPN}_N.$$
+  This extends Sturmfels & Telek (2025, *Lett. Math. Phys.* 115, $N \le 4$) to **all $N$ and all $d$**.
+
+### 3. Sharp Signature & Inertia Obstructions (`lean4_core/`)
+- **`kleinian_22_pentagon_in_horn_gap`** ([CopositiveFeynmanLorentz.lean](lean4_core/LorentzianSymanzik/CopositiveFeynmanLorentz.lean)):
+  Explicit integer Kleinian $\mathbb{Z}^{2,2}$ 1-loop pentagon ($N = 5$, $m = 15$, $n_+ = 3$) that is strictly copositive (explicit Parrilo Level-1 SOS certificate) yet strictly outside $\mathrm{SPN}_5$ ($\langle X_{\mathrm{Horn}}, 2 Y_{2,2} \rangle = -78 < 0$). Proves the $p = 1$ vs. $p \ge 2$ time-dimension boundary is sharp.
+- **`bipartite_6x6_not_spn_sharp_inertia_separation`** ([CopositiveFeynmanLorentz.lean](lean4_core/LorentzianSymanzik/CopositiveFeynmanLorentz.lean)):
+  Explicit $6 \times 6$ bipartite-negative copositive matrix with $n_+ = 4$ strictly outside $\mathrm{SPN}_6$, proving causal bipartiteness alone does not force $\mathrm{SPN}_N$.
+
+### 4. Higher-Loop ($L = 2, 3$ & All-Loop Banana) Cauchy–Binet Adjugate-SOS & Kleinian Separations (`lean4_core/`)
+- **`two_loop_adjugate_rank1_level0_sos_all_graphs`** ([TwoLoopCubicSymanzik.lean](lean4_core/LorentzianSymanzik/TwoLoopCubicSymanzik.lean)) & **`three_loop_adjugate_rank1_level0_sos_all_graphs`** ([ThreeLoopCauchyBinetSOS.lean](lean4_core/LorentzianSymanzik/ThreeLoopCauchyBinetSOS.lean)):
+  Universal all-graph ($E$ arbitrary, planar or nonplanar) Cauchy–Binet adjugate-SOS identities proving every connected $L = 2$ and $L = 3$ graph in pure time $\mathbb{R}^{1,0}$ (and in the entire single-Wick-frame cone $|(\Lambda q_e)^0| \le m_e$ of $\mathbb{R}^{1,d}$) collapses onto Rank-1 Level-0 Even-SOS$_{2(L+1)}$.
+- **`all_loop_banana_exact_threshold_and_level0_sos`** ([ThreeLoopCauchyBinetSOS.lean](lean4_core/LorentzianSymanzik/ThreeLoopCauchyBinetSOS.lean)):
+  For **every loop order $L = E - 1 \ge 1$** and arbitrary unequal integer masses $m_0, \dots, m_{E-1} > 0$, exact $\binom{E}{2}$-term Level-0 Even-SOS$_{2E}$ identity and exact threshold equivalence $\mathcal{F}_{\mathrm{ban}}(\alpha) \ge 0 \iff s \le (\sum m_i)^2$.
+- **`kleinian_2loop_pentagon_bubble_all_massive_separation`** ([TwoLoopCubicSymanzik.lean](lean4_core/LorentzianSymanzik/TwoLoopCubicSymanzik.lean)):
+  Explicit all-massive ($m_0 = \dots = m_4 = 1500$, $m_5 = 1$) Kleinian $\mathbb{Z}^{2,2}$ 2-loop Pentagon-Bubble polynomial strictly separated from Level-0 Even-SOS$_6$ via an exact integer PSD slice dual ($\langle Y_{\mathrm{PB}}, T_6 \rangle = -71{,}812{,}800 < 0$).
+
+---
+
+## Methodological Credit: Sheldon Axler's Determinant-Free Perspective
+
+The algebraic engine behind our proofs was directly shaped by **Sheldon Axler's determinant-free operator methodology** (*Linear Algebra Done Right*): rather than computing characteristic polynomials or bordered Cayley–Menger determinants (which explode combinatorially with $N$), we work directly with quadratic forms, explicit low-rank Gram decompositions, a determinant-free 3-vector 2D kernel, a determinant-free $1 \times 1$ Schur complement inertia drop (`schur_complement_inertia_two_to_one`), and a 4×4 algebraic Lyapunov sign-invariance identity (`four_by_four_lyapunov_sign_invariance_real`).
+
+---
+
+## Repository Layout
+
+| Path | Contents | Toolchain |
+|---|---|---|
+| [`mathlib4/`](mathlib4/) | Complete unified real theorem over $\mathbb{R}$ (19 `#print axioms`-audited theorems, 0 errors, 0 warnings, 0 `sorry`) | Lean 4 `v4.16.0` + Mathlib4 `v4.16.0` |
+| [`lean4_core/`](lean4_core/) | Zero-dependency algebraic & multi-loop core (25 `#print axioms`-audited theorems, no Mathlib needed) | Lean 4 `v4.37.1` |
+| [`scripts/`](scripts/) | 15 seeded Lean 4 mutation-refusal controls + numerical & SDP verification suites ($L = 1, 2, 3, 4$ incl. nonplanar $K_{3,3}$) | Python 3 + NumPy/SciPy |
+| [`paper/main.tex`](paper/main.tex) | Self-contained arXiv-ready LaTeX preprint (`math.OC` / `math-ph` / `hep-th`) | LaTeX (`amsmath`, `amsthm`, `amssymb`) |
+| [`AUDIT_LEDGER.md`](AUDIT_LEDGER.md) | Class A/B/C/D statement-content audit & Claims / Assumptions / Obstructions ledger | Markdown |
+| [`LITERATURE_AUDIT.md`](LITERATURE_AUDIT.md) | Exhaustive OpenAlex citation-graph audit of Jargalsaikhan (2013) & Sturmfels–Telek (2025) | Markdown |
+| [`MANIFEST.sha256`](MANIFEST.sha256) | SHA-256 integrity manifest of every source file | SHA-256 |
+
+---
+
+## Reproducing Every Check From Scratch
+
+### 1. Zero-Dependency Lean 4 Core (~20 seconds, zero external packages)
+```bash
+cd lean4_core && lake build
+```
+
+### 2. Unified Mathlib4 Real Theorem (fetches prebuilt Mathlib4 `.olean` cache)
+```bash
+cd mathlib4 && lake exe cache get && lake build
+```
+
+### 3. Seeded Lean 4 Mutation-Refusal Controls (15/15 must be rejected by Lean's kernel)
+```bash
+cd scripts && python3 verify_mutation_controls.py
+```
+
+### 4. Higher-Loop ($L = 2, 3, 4$) Numerical & Conic Verification
+```bash
+cd scripts && python3 verify_inertia_two_theorem.py && python3 verify_two_loop_cubic.py && python3 probe17_anomalous_2loop_minkowski.py && python3 probe18_three_loop_cauchy_binet.py
+```
+
+---
+
+## Verification & Epistemic Hygiene
+
+Inspired by the self-audit discipline of [`aarontrowbridge/QuantumGravity`](https://github.com/aarontrowbridge/QuantumGravity) (`docs/WHAT_IS_PROVED.md`) and the structured ledger methodology of Jonathan Oppenheim's [`lejono/quantum-gravity-test-suite`](https://github.com/lejono/quantum-gravity-test-suite), this repository publishes only **Class A** statements (non-trivial theorems verified directly on their textbook mathematical definitions, never vacuously satisfied or circularly assumed), backed by `#print axioms` audits and 15 seeded mutation-refusal tests confirming that weakening hypotheses or altering constants breaks Lean's kernel check. See [`AUDIT_LEDGER.md`](AUDIT_LEDGER.md) for the exact boundary between formally proved theorems and open conjectures.
+
+## License
+
+MIT License — see [`LICENSE`](LICENSE).

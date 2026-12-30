@@ -1,0 +1,24 @@
+import InertiaTwoMathlib.RealInertiaTwo
+import InertiaTwoMathlib.RealAlgebraicPillars
+import InertiaTwoMathlib.UnifiedTheorem
+
+-- Axiom hygiene audit for all real-analysis bridge + grand unified Mathlib4 v4.16.0 theorems
+#print axioms InertiaTwoMathlib.spectral_pos_inertia_le_two_decomp
+#print axioms InertiaTwoMathlib.copos_strict_interior_zero_implies_psd
+#print axioms InertiaTwoMathlib.exists_max_trace_diag_peel
+#print axioms InertiaTwoMathlib.max_diag_peel_has_zero_or_tangent
+#print axioms InertiaTwoMathlib.sqrtDiagNormalize_copos
+#print axioms InertiaTwoMathlib.sqrtDiagNormalize_rankOneSPN_back
+#print axioms InertiaTwoMathlib.lorentzian_symanzik_has_inertia_two_decomp
+#print axioms InertiaTwoMathlib.jargalsaikhan_inertia_one_real
+#print axioms InertiaTwoMathlib.full_plane_cone_inertia_two_implies_psd_real
+#print axioms InertiaTwoMathlib.psd_and_inertia_two_implies_rankTwoPSD
+#print axioms InertiaTwoMathlib.two_d_halfplane_or_pos_span
+#print axioms InertiaTwoMathlib.schur_complement_inertia_two_to_one
+#print axioms InertiaTwoMathlib.zero_kernel_tight_edge_implies_rank1_spn_real
+#print axioms InertiaTwoMathlib.four_by_four_tight_block_dichotomy_real
+#print axioms InertiaTwoMathlib.four_by_four_lyapunov_sign_invariance_real
+#print axioms InertiaTwoMathlib.unit_tight_inertia_two_rank1_spn_real
+#print axioms InertiaTwoMathlib.copositive_inertia_two_classification_real
+#print axioms InertiaTwoMathlib.copositive_inertia_two_spn_real
+#print axioms InertiaTwoMathlib.lorentzian_symanzik_all_N_spn_real
