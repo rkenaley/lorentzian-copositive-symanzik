@@ -1,6 +1,6 @@
 # Lorentzian Copositive Symanzik Cones (`lorentzian-copositive-symanzik`)
 
-**Machine-checked Lean 4 & Mathlib4 formalization of the positive-inertia $\le 2$ copositive matrix classification, exact SDP collapse of physical Lorentzian 1-loop $N$-point Feynman Symanzik cones, higher-loop ($L = 2, 3$ & all-loop Banana) Cauchy–Binet adjugate-SOS identities, and sharp Kleinian $\mathbb{R}^{2,2}$ separations.**
+**Machine-checked Lean 4 & Mathlib4 formalization of the positive-inertia $\le 2$ copositive matrix classification, exact SDP collapse of physical Lorentzian 1-loop $N$-point Feynman Symanzik cones, the universal all-loop ($L \ge 1$) Cauchy–Binet adjugate-SOS theorem, and sharp Kleinian $\mathbb{R}^{2,2}$ separations.**
 
 ---
 
@@ -26,9 +26,15 @@
 - **`bipartite_6x6_not_spn_sharp_inertia_separation`** ([CopositiveFeynmanLorentz.lean](lean4_core/LorentzianSymanzik/CopositiveFeynmanLorentz.lean)):
   Explicit $6 \times 6$ bipartite-negative copositive matrix with $n_+ = 4$ strictly outside $\mathrm{SPN}_6$, proving causal bipartiteness alone does not force $\mathrm{SPN}_N$.
 
-### 4. Higher-Loop ($L = 2, 3$ & All-Loop Banana) Cauchy–Binet Adjugate-SOS & Kleinian Separations (`lean4_core/`)
+### 4. Universal All-Loop ($L \ge 1$) Cauchy–Binet Adjugate-SOS, Multi-Frame 2-Loop Euler Deletion & Kleinian Separations (`mathlib4/` & `lean4_core/`)
+- **`all_loop_cauchy_binet_adjugate_sos`** & **`all_loop_single_wick_frame_level0_sos_real`** ([AllLoopCauchyBinet.lean](mathlib4/InertiaTwoMathlib/AllLoopCauchyBinet.lean)):
+  Proved in Mathlib4 `v4.16.0` for **every loop order $L + 1 \ge 1$**, **every edge count $E \in \mathbb{N}$**, and **every connected graph (planar or nonplanar)** via two standalone commutative-ring lemmas (`det_add_vecMulVec`, the general Matrix Determinant Lemma without invertibility, and `det_mul_cauchy_binet`, the universal rectangular Cauchy–Binet theorem):
+  $$b(\alpha)^T \operatorname{adj}(A(\alpha))\, b(\alpha) = \sum_{\substack{g : \mathrm{Fin}\,L \to \mathrm{Fin}\,E \\ \mathrm{StrictMono}\,g}} \Big(\prod_{j} \alpha_{g(j)}\Big) \Big(\sum_{e=1}^E \alpha_e q_e \det[C_g, c_e]\Big)^2.$$
+  Hence every connected $(L+1)$-loop graph in pure time $\mathbb{R}^{1,0}$ (and across the entire single-Wick-frame cone $|(\Lambda q_e)^0| \le m_e$ of $\mathbb{R}^{1,d}$) collapses onto Rank-1 Level-0 Even-SOS$_{2(L+2)}$.
+- **`euler_cubic_deletion_identity`** & **`two_loop_euler_deletion_multiframe_level0_sos_real`** ([TwoLoopEulerDeletion.lean](mathlib4/InertiaTwoMathlib/TwoLoopEulerDeletion.lean)):
+  Proves strictly **beyond** the single-Wick-frame cone that whenever every 1-loop edge-deletion slice $M^{(k)}$ ($G \setminus e_k$) of a 2-loop Symanzik cubic is individually copositive with $n_+(M^{(k)}) \le 2$ (NO single global Lorentz frame required!), chaining `copositive_inertia_two_classification_real` slice-by-slice via Euler's exact identity proves $\mathcal{F}_G^{1,d}(\alpha)$ collapses onto Rank-$\le 2$ Level-0 Even-SOS$_6$.
 - **`two_loop_adjugate_rank1_level0_sos_all_graphs`** ([TwoLoopCubicSymanzik.lean](lean4_core/LorentzianSymanzik/TwoLoopCubicSymanzik.lean)) & **`three_loop_adjugate_rank1_level0_sos_all_graphs`** ([ThreeLoopCauchyBinetSOS.lean](lean4_core/LorentzianSymanzik/ThreeLoopCauchyBinetSOS.lean)):
-  Universal all-graph ($E$ arbitrary, planar or nonplanar) Cauchy–Binet adjugate-SOS identities proving every connected $L = 2$ and $L = 3$ graph in pure time $\mathbb{R}^{1,0}$ (and in the entire single-Wick-frame cone $|(\Lambda q_e)^0| \le m_e$ of $\mathbb{R}^{1,d}$) collapses onto Rank-1 Level-0 Even-SOS$_{2(L+1)}$.
+  Zero-dependency explicit $L = 2$ and $L = 3$ specializations verifying the exact expanded cofactor formulas without Mathlib.
 - **`all_loop_banana_exact_threshold_and_level0_sos`** ([ThreeLoopCauchyBinetSOS.lean](lean4_core/LorentzianSymanzik/ThreeLoopCauchyBinetSOS.lean)):
   For **every loop order $L = E - 1 \ge 1$** and arbitrary unequal integer masses $m_0, \dots, m_{E-1} > 0$, exact $\binom{E}{2}$-term Level-0 Even-SOS$_{2E}$ identity and exact threshold equivalence $\mathcal{F}_{\mathrm{ban}}(\alpha) \ge 0 \iff s \le (\sum m_i)^2$.
 - **`kleinian_2loop_pentagon_bubble_all_massive_separation`** ([TwoLoopCubicSymanzik.lean](lean4_core/LorentzianSymanzik/TwoLoopCubicSymanzik.lean)):
@@ -46,7 +52,7 @@ The algebraic engine behind our proofs was directly shaped by **Sheldon Axler's 
 
 | Path | Contents | Toolchain |
 |---|---|---|
-| [`mathlib4/`](mathlib4/) | Complete unified real theorem over $\mathbb{R}$ (19 `#print axioms`-audited theorems, 0 errors, 0 warnings, 0 `sorry`) | Lean 4 `v4.16.0` + Mathlib4 `v4.16.0` |
+| [`mathlib4/`](mathlib4/) | Complete unified real $n_+ \le 2$ theorem + universal all-loop ($L \ge 1$) Cauchy–Binet adjugate-SOS + multi-frame 2-loop Euler deletion theorem over $\mathbb{R}$ (26 `#print axioms`-audited theorems, 0 errors, 0 warnings, 0 `sorry`) | Lean 4 `v4.16.0` + Mathlib4 `v4.16.0` |
 | [`lean4_core/`](lean4_core/) | Zero-dependency algebraic & multi-loop core (25 `#print axioms`-audited theorems, no Mathlib needed) | Lean 4 `v4.37.1` |
 | [`scripts/`](scripts/) | 15 seeded Lean 4 mutation-refusal controls + numerical & SDP verification suites ($L = 1, 2, 3, 4$ incl. nonplanar $K_{3,3}$) | Python 3 + NumPy/SciPy |
 | [`paper/main.tex`](paper/main.tex) | Self-contained arXiv-ready LaTeX preprint (`math.OC` / `math-ph` / `hep-th`) | LaTeX (`amsmath`, `amsthm`, `amssymb`) |

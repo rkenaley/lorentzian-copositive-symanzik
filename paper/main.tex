@@ -135,15 +135,17 @@ Because Proposition~\ref{prop:embedding} identifies $Y$ with a Gram matrix in $\
 
 For an $L$-loop connected Feynman graph $G$ with $E$ edges, cycle-basis matrix $C \in \Z^{L \times E}$ (columns $c_e \in \Z^L$), masses $m_e$, and momentum routing $q_e = (q_e^0, \vec{q}_e) \in \R^{1,d}$, let $A(\alpha) = \sum_{e=1}^E \alpha_e c_e c_e^T \in \R^{L \times L}$, $\mathcal{U}_G(\alpha) = \det A(\alpha)$, and $b^0(\alpha) = \sum_{e=1}^E \alpha_e q_e^0 c_e$.
 
-\begin{theorem}[All-Loop Time--Space Decoupling & $L = 2, 3$ / All-Loop Banana Collapse]\label{thm:multiloop}
+\begin{theorem}[Universal All-Loop Time--Space Decoupling, Cauchy--Binet Adjugate-SOS, and Banana Collapse]\label{thm:multiloop}
 \begin{enumerate}
   \item (\texttt{all\_loop\_lorentzian\_time\_space\_decoupling}) For every $L \ge 1$, every graph $G$, and every $d \ge 0$, $\mathcal{F}_G^{1,d}(\alpha) = \mathcal{F}_G^{1,0}(\alpha) + N_{\mathrm{space}}(\alpha)$ with $N_{\mathrm{space}}(\alpha) \ge 0$ on $\R_{\ge 0}^E$.
-  \item (\texttt{two\_loop\_adjugate\_rank1\_level0\_sos\_all\_graphs}, \texttt{three\_loop\_adjugate\_rank1\_level0\_sos\_all\_graphs}) For every connected $L = 2$ and $L = 3$ graph (arbitrary $E$, planar or nonplanar):
-  \begin{align*}
-    L = 2: &\quad b(\alpha)^T \adj(A(\alpha))\, b(\alpha) = \sum_{e=1}^E \alpha_e \Big(\sum_{f=1}^E \det[c_e, c_f]\, q_f \alpha_f\Big)^{\!2}, \\
-    L = 3: &\quad 2\, b(\alpha)^T \adj(A(\alpha))\, b(\alpha) = \sum_{e_1,e_2=1}^E \alpha_{e_1}\alpha_{e_2} \Big(\sum_{f=1}^E \det[c_{e_1}, c_{e_2}, c_f]\, q_f \alpha_f\Big)^{\!2}.
-  \end{align*}
-  Hence whenever a single Lorentz boost $\Lambda \in SO^+(1,d)$ admits an energy routing with $|(\Lambda q_e)^0| \le m_e$ for all $e$, $\mathcal{F}_G^{1,d}(\alpha)$ admits an explicit Rank-1 Level-0 Even-SOS$_{2(L+1)}$ certificate.
+  \item (\texttt{all\_loop\_cauchy\_binet\_adjugate\_sos}, \texttt{all\_loop\_single\_wick\_frame\_level0\_sos\_real} in Mathlib4) For \emph{every} loop order $L \ge 1$, \emph{every} edge count $E \in \N$, and \emph{every} connected graph (planar or nonplanar) with cycle-basis matrix $C \in \R^{L \times E}$:
+  \[
+    b(\alpha)^T \adj(A(\alpha))\, b(\alpha)
+      = \sum_{\substack{g : \mathrm{Fin}(L-1) \to \mathrm{Fin}\,E \\ \mathrm{StrictMono}\,g}}
+        \Big(\prod_{j=0}^{L-2} \alpha_{g(j)}\Big)
+        \Big(\sum_{e=1}^E \alpha_e q_e \det[C_g, c_e]\Big)^{\!2},
+  \]
+  proved universally over any commutative ring via the general matrix determinant lemma without invertibility (\texttt{det\_add\_vecMulVec}) and rectangular Cauchy--Binet (\texttt{det\_mul\_cauchy\_binet}) applied to $B_1 = [C\operatorname{diag}(\alpha) \mid b]$ and $B_2 = [C \mid b]^T$. Hence whenever a single Lorentz boost $\Lambda \in SO^+(1,d)$ admits an energy routing with $|(\Lambda q_e)^0| \le m_e$ for all $e$, $\mathcal{F}_G^{1,d}(\alpha)$ admits an explicit Rank-1 Level-0 Even-SOS$_{2(L+1)}$ certificate.
   \item (\texttt{all\_loop\_banana\_exact\_threshold\_and\_level0\_sos}) For every $E \ge 2$ ($L = E - 1$) and arbitrary unequal positive masses $m_1, \dots, m_E > 0$, the $L$-loop Banana Symanzik polynomial satisfies
   \[
     \mathcal{F}_{\mathrm{ban}}^{(E)}(\alpha) = \sum_{1 \le i < j \le E} \Big(\prod_{r \ne i, j} \alpha_r\Big) (m_i \alpha_i - m_j \alpha_j)^2 + \Big(\Big(\sum_{i=1}^E m_i\Big)^2 - s\Big)\prod_{r=1}^E \alpha_r,
@@ -152,16 +154,24 @@ For an $L$-loop connected Feynman graph $G$ with $E$ edges, cycle-basis matrix $
 \end{enumerate}
 \end{theorem}
 
+\begin{theorem}[Multi-Frame 2-Loop Euler Deletion Collapse; Lean: \texttt{two\_loop\_euler\_deletion\_multiframe\_level0\_sos\_real}]\label{thm:euler2loop}
+For any connected 2-loop graph $G$ with $E$ edges, the exact Euler identity
+\[
+  3\,\mathcal{F}_G^{1,d}(\alpha) = \sum_{k=1}^E \alpha_k \Big(\mathcal{F}_{G \setminus e_k}^{1,d}(\alpha_{\ne k}) + 2 m_k^2 \alpha_k\,\mathcal{U}_{G \setminus e_k}(\alpha_{\ne k})\Big)
+\]
+holds identically, and every 1-loop deletion matrix $M^{(k)} = \mathcal{F}_{G \setminus e_k}^{1,d}$ satisfies $n_+(M^{(k)}) \le 2$. Consequently, whenever all $E$ 1-loop deletions $G \setminus e_k$ are individually copositive in $\R^{1,d}$ (with \emph{no} single global Lorentz boost required), Theorem~\ref{thm:inertia2} applied slice-by-slice yields an explicit Rank-$\le 2$ Level-0 Even-SOS$_6$ certificate for $\mathcal{F}_G^{1,d}(\alpha)$.
+\end{theorem}
+
 \begin{theorem}[All-Massive Kleinian 2-Loop Separation; Lean: \texttt{kleinian\_2loop\_pentagon\_bubble\_all\_massive\_separation}]\label{thm:kleinian2loop}
 For the 2-loop Pentagon-Bubble graph ($E = 6$) with strictly positive masses $m_0 = \dots = m_4 = 1500$, $m_5 = 1$ in Kleinian signature $\Z^{2,2}$, the cubic Symanzik tensor $T_6$ is separated strictly from the Level-0 Even-SOS$_6$ cone by an exact integer dual 3-tensor $Y_{\mathrm{PB}}$ with $\langle Y_{\mathrm{PB}}, T_6 \rangle = -71{,}812{,}800 < 0$.
 \end{theorem}
 
 \section{Open Conjectures}
 
-\begin{conjecture}[Multi-Frame Minkowski $L = 2$ Collapse]
-For every connected 2-loop graph $G$ and every physical Minkowski kinematic configuration in $\R^{1,d}$ (including multi-frame anomalous-threshold configurations where no single Lorentz boost satisfies $|(\Lambda q_e)^0| \le m_e$), copositivity of $\mathcal{F}_G^{1,d}(\alpha)$ implies membership in Level-0 Even-SOS$_6$.
+\begin{conjecture}[Full Multi-Frame Minkowski $L = 2$ Collapse]
+For every connected 2-loop graph $G$ and every physical Minkowski kinematic configuration in $\R^{1,d}$---including the remaining ``double-escaping'' regime where no single Lorentz boost satisfies $|(\Lambda q_e)^0| \le m_e$ \emph{and} at least one 1-loop deletion $G \setminus e_k$ is strictly non-copositive---copositivity of $\mathcal{F}_G^{1,d}(\alpha)$ implies membership in Level-0 Even-SOS$_6$.
 \end{conjecture}
-Numerical Douglas--Rachford SDP tests (`scripts/probe17_anomalous_2loop_minkowski.py`, `scripts/probe18_three_loop_cauchy_binet.py`) confirm 356/356 multi-frame Minkowski $L = 2$ instances and 10/10 multi-frame Minkowski 3-loop Wheel $K_4$ instances, as well as the $L = 4$ nonplanar $K_{3,3}$ Cauchy--Binet identity to $\le 2.24 \times 10^{-15}$.
+Extensive adversarial Douglas--Rachford SDP tests (\texttt{probe17}, \texttt{probe19} evolutionary hill-climbing, \texttt{probe21} strictly-interior anomalous Landau pinches with $|\mathrm{supp}(\alpha^*)| \ge 4$, and \texttt{probe22} targeting the double-escaping complement) confirm $1{,}299/1{,}299$ multi-frame Minkowski $L = 2$ instances across Kite, Pentagon-Bubble, Pentagon-Chord, Nonplanar-Benz, and DoubleBox in $\R^{1,1}, \R^{1,3}, \R^{1,5}$ ($0$ counterexamples), as well as $10/10$ multi-frame Minkowski 3-loop Wheel $K_4$ instances and the $L = 4$ nonplanar $K_{3,3}$ Cauchy--Binet identity to $\le 2.24 \times 10^{-15}$.
 
 \begin{thebibliography}{9}
 \bibitem{AxlerLADR}

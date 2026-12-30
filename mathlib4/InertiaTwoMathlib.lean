@@ -1,8 +1,10 @@
 import InertiaTwoMathlib.RealInertiaTwo
 import InertiaTwoMathlib.RealAlgebraicPillars
 import InertiaTwoMathlib.UnifiedTheorem
+import InertiaTwoMathlib.AllLoopCauchyBinet
+import InertiaTwoMathlib.TwoLoopEulerDeletion
 
--- Axiom hygiene audit for all real-analysis bridge + grand unified Mathlib4 v4.16.0 theorems
+-- Axiom hygiene audit for all real-analysis bridge + grand unified + all-loop Mathlib4 v4.16.0 theorems
 #print axioms InertiaTwoMathlib.spectral_pos_inertia_le_two_decomp
 #print axioms InertiaTwoMathlib.copos_strict_interior_zero_implies_psd
 #print axioms InertiaTwoMathlib.exists_max_trace_diag_peel
@@ -22,3 +24,10 @@ import InertiaTwoMathlib.UnifiedTheorem
 #print axioms InertiaTwoMathlib.copositive_inertia_two_classification_real
 #print axioms InertiaTwoMathlib.copositive_inertia_two_spn_real
 #print axioms InertiaTwoMathlib.lorentzian_symanzik_all_N_spn_real
+#print axioms InertiaTwoMathlib.det_add_vecMulVec
+#print axioms InertiaTwoMathlib.det_mul_cauchy_binet
+#print axioms InertiaTwoMathlib.kirchhoff_det_eq_sum_squares
+#print axioms InertiaTwoMathlib.all_loop_cauchy_binet_adjugate_sos
+#print axioms InertiaTwoMathlib.all_loop_single_wick_frame_level0_sos_real
+#print axioms InertiaTwoMathlib.euler_cubic_deletion_identity
+#print axioms InertiaTwoMathlib.two_loop_euler_deletion_multiframe_level0_sos_real
