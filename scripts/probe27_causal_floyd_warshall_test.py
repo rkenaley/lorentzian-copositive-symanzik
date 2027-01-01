@@ -352,10 +352,22 @@ def part2_evolutionary_adversarial_attack():
     return found
 
 
+def sample_planted_copositive_lorentzian(N: int, d: int, rng):
+    """Generate genuinely copositive, non-PSD Lorentzian instances with |V_act| = N (full 2N-node FW)."""
+    n_past = N // 2
+    t = np.empty(N)
+    t[:n_past] = -0.9 + rng.uniform(-0.04, 0.04, size=n_past)
+    t[n_past:] = +0.9 + rng.uniform(-0.04, 0.04, size=N - n_past)
+    X = rng.normal(0.0, 0.18, size=(N, d))
+    m = rng.uniform(0.95, 1.05, size=N)
+    return t, X, m
+
+
 def part3_accuracy_and_speed_benchmark():
-    """Compare our exact O(N^3) Zero-SDP Certificate against exact SPN / simplex check on N=5, 8, 12, 20."""
+    """Benchmark exact O(N^3) Zero-SDP Certificate on both random and planted-copositive N=5, 8, 12, 20."""
     print("\n[3/3] Exact O(N^3) Zero-SDP Certificate Accuracy & Speed Benchmark (N = 5, 8, 12, 20)...")
     rng = np.random.default_rng(777555)
+    print("  (a) Random multi-component instances (mix of copositive & early-exit rejections):")
     for N in (5, 8, 12, 20):
         n_trials = 200
         t0 = time.perf_counter()
@@ -377,8 +389,30 @@ def part3_accuracy_and_speed_benchmark():
                     if err > max_witness_err:
                         max_witness_err = err
         dt_ms = (time.perf_counter() - t0) * 1000.0 / n_trials
-        print(f"  N={N:2d}: {n_trials} trials | avg={dt_ms:6.3f} ms/amplitude | cop={n_cop:3d} "
+        print(f"      N={N:2d}: {n_trials} trials | avg={dt_ms:6.3f} ms/amplitude | cop={n_cop:3d} "
               f"(PSD={n_psd}, Rank1_Causal={n_rank1}) | max_witness_violation={max_witness_err:.2e}")
+
+    print("  (b) Planted copositive non-PSD instances (full 2N-node Floyd-Warshall + witness extraction):")
+    for N in (5, 8, 12, 20):
+        n_trials = 200
+        t0 = time.perf_counter()
+        n_cop = 0
+        n_rank1 = 0
+        max_witness_err = 0.0
+        for _ in range(n_trials):
+            t, X, m = sample_planted_copositive_lorentzian(N, 3, rng)
+            is_cop, tag, v = exact_o_n3_lorentzian_copos_certificate(t, X, m)
+            if is_cop:
+                n_cop += 1
+                if tag != "PSD":
+                    n_rank1 += 1
+                    Y = build_1loop_symanzik(t, X, m)
+                    err = max(0.0, -float(np.min(Y - np.outer(v, v))))
+                    if err > max_witness_err:
+                        max_witness_err = err
+        dt_ms = (time.perf_counter() - t0) * 1000.0 / n_trials
+        print(f"      N={N:2d}: {n_trials} trials | avg={dt_ms:6.3f} ms/amplitude | cop={n_cop:3d} "
+              f"(Rank1_Causal={n_rank1}) | max_witness_violation={max_witness_err:.2e}")
 
 
 if __name__ == "__main__":

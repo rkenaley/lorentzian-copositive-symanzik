@@ -12,17 +12,21 @@
   coefficients `0 ≤ T k k j` (automatically satisfied by every 2-loop Symanzik
   polynomial `F_G^{1,d}(a)` because `U_G(a)` is square-free and `m_k^2 U_{kj} ≥ 0`):
 
-    1. **Exact Euler 1-Loop Deletion Identity** (`euler_cubic_deletion_identity`):
+    1. **Exact Euler Cubic Slice Identity** (`euler_cubic_deletion_identity`):
          3 * ∑ i j k, T i j k * a i * a j * a k
            = ∑ k, a k * (quadFormR (delSlice T k) a + ∑ j, (if j = k then 0 else 6 * T k k j) * a k * a j),
-       where `(delSlice T k) i j = if i = k ∨ j = k then 0 else 3 * T i j k` is the
-       exact 1-loop edge-deletion Symanzik matrix `F_{G \ e_k}^{1,d}`.
+       where `(delSlice T k) i j = if i = k ∨ j = k then 0 else 3 * T i j k` equals
+       the contraction-shifted Euler slice
+         `D_k(a_{-k}) = (∂F_G/∂a_k)|_{a_k = 0} = F_{G \ e_k}^{1,d}(a_{-k}) + m_k^2 U_{G / e_k}(a_{-k})`
+       (which equals bare `F_{G \ e_k}^{1,d}` when `m_k = 0` and dominates it entrywise
+       for `m_k ≠ 0`, while still retaining `n_+(D_k) ≤ 2` on 2-loop theta graphs via
+       `m_k^2 S_2 S_3 = (m_k^2/4)((S_2 + S_3)^2 - (S_2 - S_3)^2)`).
 
     2. **Multi-Frame 2-Loop Level-0 Even-SOS_6 Theorem**
        (`two_loop_euler_deletion_multiframe_level0_sos_real`):
-       Whenever every 1-loop deletion slice `delSlice T k` is copositive and has
-       positive inertia `n_+(delSlice T k) ≤ 2` (which holds automatically for
-       every 1-loop Lorentzian subgraph `G \ e_k` in `ℝ^{1,d}`, with NO single
+       Whenever every contraction-shifted Euler slice `delSlice T k` is copositive and
+       has positive inertia `n_+(delSlice T k) ≤ 2` (in particular, whenever all 1-loop
+       deletions `G \ e_k` are individually copositive in `ℝ^{1,d}`, with NO single
        global Lorentz boost required!), `F(a)` admits an explicit Level-0 Even-SOS_6
        decomposition
          F(a) = ∑ k, a k * quadFormR (P k) a + ∑ i j k, N i j k * a i * a j * a k
@@ -36,8 +40,9 @@ open scoped Matrix BigOperators
 
 namespace InertiaTwoMathlib
 
-/-- 1-loop edge-deletion slice matrix `M^{(k)}` of a cubic tensor `T`:
-    equals `3 * T i j k` for `i ≠ k, j ≠ k` and `0` on row/column `k`. -/
+/-- Contraction-shifted Euler slice matrix `D_k = (∂F/∂a_k)|_{a_k=0}` of a cubic tensor `T`:
+    equals `3 * T i j k` for `i ≠ k, j ≠ k` and `0` on row/column `k`.
+    For a 2-loop Symanzik polynomial `F_G`, `D_k = F_{G \ e_k} + m_k^2 U_{G / e_k}`. -/
 def delSlice {E : ℕ} (T : Fin E → Fin E → Fin E → ℝ) (k : Fin E) :
     Matrix (Fin E) (Fin E) ℝ :=
   Matrix.of fun i j => if i = k ∨ j = k then 0 else 3 * T i j k
@@ -155,10 +160,10 @@ theorem euler_cubic_deletion_identity {E : ℕ}
 
 /-- **Multi-Frame 2-Loop Level-0 Even-SOS_6 Theorem** (strictly beyond single-Wick-frame):
     For any symmetric 2-loop cubic tensor `T` with `T k k k = 0` and `0 ≤ T k k j`,
-    if EVERY 1-loop edge-deletion slice `delSlice T k` is copositive and has positive
-    inertia `n_+(delSlice T k) ≤ 2` (NO single global Lorentz frame required — each
-    1-loop deletion `G \ e_k` may live in its own Lorentz boost frame!), then `F(a)`
-    admits an exact Level-0 Even-SOS_6 representation:
+    if EVERY contraction-shifted Euler slice `delSlice T k` (`= F_{G \ e_k} + m_k^2 U_{G / e_k}`)
+    is copositive and has positive inertia `n_+(delSlice T k) ≤ 2` (NO single global
+    Lorentz frame required — each slice may live in its own Lorentz boost frame!),
+    then `F(a)` admits an exact Level-0 Even-SOS_6 representation:
       `F(a) = ∑ k, a k * quadFormR (P k) a + ∑ i j k, N i j k * a i * a j * a k`
     where EVERY slice `P k` is PSD of rank ≤ 2 (`IsPSDR (P k) ∧ IsRankTwoPSDR (P k)`)
     and EVERY remainder entry satisfies `0 ≤ N i j k`! -/

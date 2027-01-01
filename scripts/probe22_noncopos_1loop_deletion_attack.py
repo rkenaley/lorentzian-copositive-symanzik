@@ -2,18 +2,20 @@
 r"""
 probe22_noncopos_1loop_deletion_attack.py
 =========================================
-1. Verify the EXACT Euler 1-Loop Deletion Identity across all 8 2-loop topologies:
-       3 * F_G^{1,d}(a) = sum_{k=0}^{E-1} a_k * ( F_{G \ e_k}^{1,d}(a_{-k}) + 2 m_k^2 a_k U_{G \ e_k}(a_{-k}) )
-   Consequence (NEW THEOREM!): Whenever EVERY 1-loop deletion subgraph G \ e_k is
-   individually copositive in Minkowski R^{1,d} (even with NO single global Lorentz
-   frame — each G \ e_k can live in a different boost frame!), our Theorem 1
-   (n_+(Y_{G \ e_k}) <= 2 => SPN) IMMEDIATELY proves F_G^{1,d} is Level-0 Even-SOS_6!
+1. Verify the EXACT Euler Deletion-Contraction Identity across all 8 2-loop topologies:
+       3 * F_G^{1,d}(a) = sum_{k=0}^{E-1} a_k * ( D_k(a_{-k}) + 2 m_k^2 a_k U_{G \ e_k}(a_{-k}) )
+   where D_k(a_{-k}) = (dF_G/da_k)|_{a_k=0} = F_{G \ e_k}^{1,d}(a_{-k}) + m_k^2 U_{G / e_k}(a_{-k})
+   retains positive inertia n_+(D_k) <= 2 in Minkowski R^{1,d}.
+   Consequence (NEW THEOREM!): Whenever EVERY slice D_k (and in particular every bare 1-loop
+   deletion F_{G \ e_k}^{1,d}) is individually copositive in Minkowski R^{1,d} (even with NO
+   single global Lorentz frame!), our Theorem 1 (n_+(D_k) <= 2 => SPN) IMMEDIATELY proves
+   F_G^{1,d} is Level-0 Even-SOS_6!
 
 2. LASER-TARGETED ATTACK ON THE EXACT COMPLEMENT OF BOTH THEOREMS:
    Filter EXCLUSIVELY for physical Minkowski R^{1,3} & R^{1,5} 2-loop instances that
    ESCAPE BOTH:
      (i)  NO single global Lorentz Wick frame (t_best > 1.05), AND
-     (ii) STRICTLY NON-COPOSITIVE 1-loop deletion subgraphs (min_k min_Delta F_{G \ e_k} < -0.05)!
+     (ii) STRICTLY NON-COPOSITIVE contraction-shifted Euler slices (min_k min_Delta D_k < -1e-4)!
    Test whether ANY of these "double-escaping" instances breaks Level-0 Even-SOS_6!
 """
 
@@ -44,7 +46,8 @@ def extract_1loop_deletion_matrix(T: np.ndarray, k: int) -> np.ndarray:
     r"""
     For a symmetric cubic tensor T representing F_G(a) = sum_{i,j,l} T_{ijl} a_i a_j a_l:
       dF/da_k = 3 * sum_{i,j} T_{ijk} a_i a_j.
-    Setting a_k = 0 leaves the exact 1-loop deletion quadratic form F_{G \ e_k}(a_{-k})
+    Setting a_k = 0 leaves the contraction-shifted Euler slice
+      D_k(a_{-k}) = F_{G \ e_k}(a_{-k}) + m_k^2 U_{G / e_k}(a_{-k})
     with matrix M_k[i, j] = 3 * T[i, j, k] for i, j != k!
     Check: for i < j < l, coeff of a_i a_j a_l in F_G is 6*T[i,j,l], so in dF/da_k|_{a_k=0}
     the coeff of a_i a_j is 6*T[i,j,k] = M_k[i,j] + M_k[j,i] = 2 * (3*T[i,j,k])!
@@ -75,7 +78,7 @@ def verify_euler_deletion_identity():
             for k in range(E):
                 idx = [i for i in range(E) if i != k]
                 Mk = extract_1loop_deletion_matrix(T, k)
-                # Verify Mk has n_+(Mk) <= 2 (since it is a 1-loop Lorentzian Symanzik matrix!)
+                # Verify Mk = D_k = F_{G \ e_k} + m_k^2 U_{G / e_k} retains n_+(Mk) <= 2!
                 ev = np.linalg.eigvalsh(Mk)
                 assert ev[-3] <= 1e-8 if len(ev) >= 3 else True, f"{name} slice {k} has n_+ > 2: {ev}"
                 ak = a[idx]
