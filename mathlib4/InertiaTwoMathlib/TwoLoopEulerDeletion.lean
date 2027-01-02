@@ -516,4 +516,197 @@ theorem two_loop_theta_contraction_slice_inertia_two {E : ℕ} (d : ℕ)
         zero_mul, mul_zero, Finset.sum_const_zero]
       ring
 
+/-- **END-TO-END GRAPH-LEVEL 2-LOOP THETA / FIGURE-EIGHT MULTI-FRAME LEVEL-0 EVEN-SOS_6 THEOREM:**
+    Closes the graph-combinatorics bridge (`AUDIT_LEDGER.md` A5(iii)): for any symmetric
+    2-loop cubic tensor `T` (`T k k k = 0`, `0 ≤ T k k j`) whose Euler slices `delSlice T k`
+    are each realized by a physical 2-loop theta or figure-eight contraction-shifted slice
+    `twoLoopThetaSliceR d (inC2 k) (inC3 k) (t k) (s k) (m k) (b k) (mk k)` in `ℝ^{1,d}`
+    (each slice may live in its own Lorentz boost frame; NO `PosInertiaLeTwo` hypothesis
+    is assumed!), copositivity of the slices implies an explicit Rank-≤ 2 Level-0 Even-SOS_6
+    representation of the entire 2-loop Symanzik cubic `F(a)`. -/
+theorem two_loop_theta_multiframe_level0_sos_real {E : ℕ} (d : ℕ)
+    (T : Fin E → Fin E → Fin E → ℝ)
+    (hT12 : ∀ i j k, T i j k = T j i k)
+    (hT23 : ∀ i j k, T i j k = T i k j)
+    (hTdiag : ∀ k, T k k k = 0)
+    (hTsq : ∀ k j, 0 ≤ T k k j)
+    (inC2 inC3 : Fin E → Fin E → Prop)
+    [∀ k, DecidablePred (inC2 k)] [∀ k, DecidablePred (inC3 k)]
+    (hDisj : ∀ k e, ¬ (inC2 k e ∧ inC3 k e))
+    (t : Fin E → Fin E → ℝ) (s : Fin E → Fin E → Fin d → ℝ)
+    (m b : Fin E → Fin E → ℝ) (mk : Fin E → ℝ)
+    (hSliceEq : ∀ k : Fin E,
+      delSlice T k = twoLoopThetaSliceR d (inC2 k) (inC3 k) (t k) (s k) (m k) (b k) (mk k))
+    (hCop : ∀ k : Fin E, IsCoposR (delSlice T k)) :
+    ∃ (P : Fin E → Matrix (Fin E) (Fin E) ℝ) (N : Fin E → Fin E → Fin E → ℝ),
+      (∀ k, IsPSDR (P k) ∧ IsRankTwoPSDR (P k)) ∧
+      (∀ i j k, 0 ≤ N i j k) ∧
+      (∀ a : Fin E → ℝ,
+        (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E, T i j k * a i * a j * a k) =
+          (∑ k : Fin E, a k * quadFormR (P k) a) +
+          (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E, N i j k * a i * a j * a k)) := by
+  -- Directly classify each slice via `two_loop_theta_contraction_slice_inertia_two`
+  -- + `copositive_inertia_two_classification_decomp` (no spectral `PosInertiaLeTwo` needed!)
+  have hslice : ∀ k : Fin E,
+      ∃ (Pk Nk : Matrix (Fin E) (Fin E) ℝ),
+        IsPSDR Pk ∧ IsRankTwoPSDR Pk ∧ (∀ i j, 0 ≤ Nk i j) ∧
+        delSlice T k = Pk + Nk := by
+    intro k
+    have hIn2 : HasInertiaTwoDecomp (delSlice T k) := by
+      rw [hSliceEq k]
+      exact two_loop_theta_contraction_slice_inertia_two d (inC2 k) (inC3 k) (hDisj k)
+        (t k) (s k) (m k) (b k) (mk k)
+    have hcls := copositive_inertia_two_classification_decomp E (delSlice T k) (hCop k) hIn2
+    rcases hcls with hR2 | hR1
+    · refine ⟨delSlice T k, 0, ?_, hR2, fun _ _ => le_refl 0, (add_zero _).symm⟩
+      rcases hR2 with ⟨x, y, hxy⟩
+      refine ⟨delSlice_isHermitian T hT12 k, fun v => ?_⟩
+      have hq : quadFormR (delSlice T k) v = (∑ i, v i * x i) ^ 2 + (∑ i, v i * y i) ^ 2 := by
+        simp only [quadFormR]
+        have heq : (∑ i : Fin E, ∑ j : Fin E, v i * delSlice T k i j * v j) =
+            (∑ i : Fin E, ∑ j : Fin E, (v i * x i) * (v j * x j)) +
+            (∑ i : Fin E, ∑ j : Fin E, (v i * y i) * (v j * y j)) := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [hxy i j]; ring
+        rw [heq]
+        have hsq : ∀ w : Fin E → ℝ,
+            (∑ i : Fin E, ∑ j : Fin E, w i * w j) = (∑ i : Fin E, w i) ^ 2 := fun w => by
+          rw [sq, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+        rw [hsq, hsq]
+      rw [hq]; positivity
+    · rcases hR1 with ⟨u, hu⟩
+      let Pk : Matrix (Fin E) (Fin E) ℝ := Matrix.of fun i j => u i * u j
+      let Nk : Matrix (Fin E) (Fin E) ℝ := delSlice T k - Pk
+      refine ⟨Pk, Nk, ?_, ⟨u, 0, fun i j => by simp [Pk]⟩, ?_, ?_⟩
+      · refine ⟨?_, fun v => ?_⟩
+        · ext i j; simp [Pk, mul_comm]
+        · have hq : quadFormR Pk v = (∑ i, v i * u i) ^ 2 := by
+            simp only [quadFormR, Pk, Matrix.of_apply]
+            have heq : (∑ i : Fin E, ∑ j : Fin E, v i * (u i * u j) * v j) =
+                ∑ i : Fin E, ∑ j : Fin E, (v i * u i) * (v j * u j) :=
+              Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+            rw [heq, sq, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+          rw [hq]; exact sq_nonneg _
+      · intro i j
+        simp only [Nk, Matrix.sub_apply, Pk, Matrix.of_apply]
+        linarith [hu i j]
+      · ext i j; simp [Nk]
+  choose P0 N0 hP0_psd hP0_r2 hN0_nn hdecomp using hslice
+  let c3 : ℝ := (1 : ℝ) / 3
+  let sc : ℝ := Real.sqrt c3
+  have hc3_pos : 0 ≤ c3 := by norm_num [c3]
+  have hsc_sq : sc * sc = c3 := Real.mul_self_sqrt hc3_pos
+  let P : Fin E → Matrix (Fin E) (Fin E) ℝ := fun k => c3 • P0 k
+  let N : Fin E → Fin E → Fin E → ℝ := fun i j k =>
+    c3 * N0 k i j + (if i = k ∧ j ≠ k then 2 * T k k j else 0)
+  refine ⟨P, N, ?_, ?_, ?_⟩
+  · intro k
+    refine ⟨?_, ?_⟩
+    · refine ⟨?_, fun v => ?_⟩
+      · ext i j
+        simp only [P, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul, star_trivial]
+        have hH := (hP0_psd k).1
+        have hji : P0 k j i = P0 k i j := by
+          have := congrFun (congrFun hH i) j; simpa using this
+        rw [hji]
+      · have hq : quadFormR (P k) v = c3 * quadFormR (P0 k) v := by
+          simp only [quadFormR, P, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+        rw [hq]; exact mul_nonneg hc3_pos ((hP0_psd k).2 v)
+    · rcases hP0_r2 k with ⟨x, y, hxy⟩
+      refine ⟨fun i => sc * x i, fun i => sc * y i, fun i j => ?_⟩
+      simp only [P, Matrix.smul_apply, smul_eq_mul]
+      rw [hxy i j]
+      calc c3 * (x i * x j + y i * y j)
+          = (sc * sc) * (x i * x j + y i * y j) := by rw [hsc_sq]
+        _ = (sc * x i) * (sc * x j) + (sc * y i) * (sc * y j) := by ring
+  · intro i j k
+    dsimp only [N]
+    split_ifs with h
+    · linarith [mul_nonneg hc3_pos (hN0_nn k i j), hTsq k j]
+    · linarith [mul_nonneg hc3_pos (hN0_nn k i j)]
+  · intro a
+    have heuler := euler_cubic_deletion_identity T hT12 hT23 hTdiag a
+    have hsplit : (∑ k : Fin E, a k * quadFormR (delSlice T k) a) =
+        (∑ k : Fin E, a k * quadFormR (P0 k) a) +
+        (∑ k : Fin E, a k * quadFormR (N0 k) a) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [hdecomp k]
+      have hqa : quadFormR (P0 k + N0 k) a = quadFormR (P0 k) a + quadFormR (N0 k) a := by
+        unfold quadFormR
+        simp only [Matrix.add_apply]
+        have hterm : ∀ i j : Fin E,
+            a i * (P0 k i j + N0 k i j) * a j = a i * P0 k i j * a j + a i * N0 k i j * a j :=
+          fun i j => by ring
+        simp_rw [hterm, Finset.sum_add_distrib]
+      rw [hqa]; ring
+    have hPscale : (∑ k : Fin E, a k * quadFormR (P k) a) =
+        c3 * (∑ k : Fin E, a k * quadFormR (P0 k) a) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      have hq : quadFormR (P k) a = c3 * quadFormR (P0 k) a := by
+        simp only [quadFormR, P, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+      rw [hq]; ring
+    have hNsum : (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E, N i j k * a i * a j * a k) =
+        c3 * (∑ k : Fin E, a k * quadFormR (N0 k) a) +
+        (∑ k : Fin E, a k * (∑ j : Fin E, if j = k then 0 else 2 * T k k j * a k * a j)) := by
+      have hNsplit : ∀ i j k : Fin E,
+          N i j k * a i * a j * a k =
+          c3 * (a k * (a i * N0 k i j * a j)) +
+          (if i = k ∧ j ≠ k then 2 * T k k j * a k * a j * a k else 0) := by
+        intro i j k; dsimp only [N]; split_ifs with h
+        · rcases h with ⟨rfl, _⟩; ring
+        · ring
+      simp_rw [hNsplit, Finset.sum_add_distrib]
+      congr 1
+      · rw [Finset.mul_sum]
+        calc (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E, c3 * (a k * (a i * N0 k i j * a j)))
+            = ∑ i : Fin E, ∑ k : Fin E, ∑ j : Fin E, c3 * (a k * (a i * N0 k i j * a j)) :=
+                Finset.sum_congr rfl fun i _ => Finset.sum_comm
+          _ = ∑ k : Fin E, ∑ i : Fin E, ∑ j : Fin E, c3 * (a k * (a i * N0 k i j * a j)) :=
+                Finset.sum_comm
+          _ = ∑ k : Fin E, c3 * (a k * quadFormR (N0 k) a) := by
+                refine Finset.sum_congr rfl fun k _ => ?_
+                unfold quadFormR
+                simp only [Finset.mul_sum]
+      · calc (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E,
+                if i = k ∧ j ≠ k then 2 * T k k j * a k * a j * a k else 0)
+            = ∑ i : Fin E, ∑ k : Fin E, ∑ j : Fin E,
+                if i = k ∧ j ≠ k then 2 * T k k j * a k * a j * a k else 0 :=
+                Finset.sum_congr rfl fun i _ => Finset.sum_comm
+          _ = ∑ k : Fin E, ∑ i : Fin E, ∑ j : Fin E,
+                if i = k ∧ j ≠ k then 2 * T k k j * a k * a j * a k else 0 :=
+                Finset.sum_comm
+          _ = ∑ k : Fin E, a k * (∑ j : Fin E, if j = k then 0 else 2 * T k k j * a k * a j) := by
+                refine Finset.sum_congr rfl fun k _ => ?_
+                rw [Finset.sum_eq_single k]
+                · rw [Finset.mul_sum]
+                  refine Finset.sum_congr rfl fun j _ => ?_
+                  by_cases hjk : j = k
+                  · simp [hjk]
+                  · simp [hjk]; ring
+                · intro i _ hik
+                  refine Finset.sum_eq_zero fun j _ => ?_
+                  simp [hik]
+                · intro hk; exact absurd (Finset.mem_univ k) hk
+    have hT_eq : (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E, T i j k * a i * a j * a k) =
+        c3 * (3 * (∑ i : Fin E, ∑ j : Fin E, ∑ k : Fin E, T i j k * a i * a j * a k)) := by
+      dsimp only [c3]; ring
+    have hdiag_scale : c3 * (∑ k : Fin E, ∑ j : Fin E, (if j = k then 0 else 6 * T k k j) * a k * a k * a j) =
+        ∑ k : Fin E, a k * (∑ j : Fin E, if j = k then 0 else 2 * T k k j * a k * a j) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      split_ifs <;> dsimp only [c3] <;> ring
+    rw [hT_eq, heuler, hsplit, mul_add, mul_add, hdiag_scale, hPscale, hNsum]
+    ring
+
 end InertiaTwoMathlib

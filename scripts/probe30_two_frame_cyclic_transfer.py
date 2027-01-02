@@ -15,11 +15,11 @@ via cyclic triple-transfer weights:
 
 In `probe26`, static uniform (lambda = 1/3) closed 0/331 double-escaping instances, and
 static mass-weighted closed 93/331 (28.1%).
-Here we test whether:
-  (1) OPTIMIZING cyclic transfers lambda_{k;ij} (even requiring EVERY Q^{(k)} to remain
-      individually SPN_E = PSD + N!) closes 100% of double-escaping L=2 instances, AND
-  (2) Whether every optimal slice Q^{(k)} ALSO retains n_+(Q^{(k)}) <= 2 or requires
-      Rank-1 / Rank-2 SPN coupling!
+Note: since T_{kkk} = 0 for every 2-loop Symanzik cubic, PSD-ness of P^{(k)} automatically
+forces row k and column k of P^{(k)} to vanish, so zero-row/col adaptive cyclic-transfer
+SPN slices coincide with the full Level-0 Even-SOS_6 cone. See `probe32_double_escaping_sos_rank.py`
+for SLSQP filtering of threshold overshoots (confirming 100% closure of genuinely copositive
+instances, with 93/97 = 95.9% Rank-1 and 97/97 = 100% Rank <= 2 slices!).
 """
 
 import math

@@ -10,7 +10,9 @@ import InertiaTwoMathlib.AllLoopParityZero
 import InertiaTwoMathlib.CausalAlgorithm
 import InertiaTwoMathlib.ConformalGeometricAlgebra
 import InertiaTwoMathlib.WorldlineGravityCGA
+import InertiaTwoMathlib.ReggeSimplexCGA
 import InertiaTwoMathlib.PetrovWeylCopositivity
+import InertiaTwoMathlib.PetrovCompleteClassification
 
 -- Axiom hygiene audit for all real-analysis bridge + grand unified + all-loop + GA gravity Mathlib4 v4.16.0 theorems
 #print axioms InertiaTwoMathlib.spectral_pos_inertia_le_two_decomp
@@ -44,6 +46,7 @@ import InertiaTwoMathlib.PetrovWeylCopositivity
 #print axioms InertiaTwoMathlib.euler_cubic_deletion_identity
 #print axioms InertiaTwoMathlib.two_loop_euler_deletion_multiframe_level0_sos_real
 #print axioms InertiaTwoMathlib.two_loop_theta_contraction_slice_inertia_two
+#print axioms InertiaTwoMathlib.two_loop_theta_multiframe_level0_sos_real
 #print axioms InertiaTwoMathlib.desitter_symanzik_all_N_spn_real
 #print axioms InertiaTwoMathlib.ads_equal_mass_subcurvature_all_N_spn_real
 #print axioms InertiaTwoMathlib.ads3_golden_ratio_exact_horn_H5
@@ -64,6 +67,15 @@ import InertiaTwoMathlib.PetrovWeylCopositivity
 #print axioms InertiaTwoMathlib.cga_clifford_null_hyperplane_incidence
 #print axioms InertiaTwoMathlib.worldline_2pm_quadForm_eq_schwinger
 #print axioms InertiaTwoMathlib.worldline_2pm_symanzik_all_N_spn_and_triangle_real
+#print axioms InertiaTwoMathlib.regge_cga_gram_eq_cayley_menger
+#print axioms InertiaTwoMathlib.regge_cayley_menger_det_eq_neg_edge_gram_det
+#print axioms InertiaTwoMathlib.regge_simplex_cga_all_N_spn_and_triangle_real
 #print axioms InertiaTwoMathlib.petrov_type_N_bivector_cone_all_N_spn_real
 #print axioms InertiaTwoMathlib.petrov_type_III_bivector_cone_all_N_spn_and_triangle_real
 #print axioms InertiaTwoMathlib.schwarzschild_petrov_type_D_exact_horn_H5
+#print axioms InertiaTwoMathlib.weyl_duality_antisymmetry
+#print axioms InertiaTwoMathlib.weylMat6_pos_inertia_le_three
+#print axioms InertiaTwoMathlib.weyl_all_petrov_four_bivector_sufficiency_real
+#print axioms InertiaTwoMathlib.kerr_nut_petrov_type_D_exact_horn_H5
+#print axioms InertiaTwoMathlib.petrov_type_I_general_exact_horn_H5
+#print axioms InertiaTwoMathlib.petrov_type_II_radiating_bh_exact_horn_H5

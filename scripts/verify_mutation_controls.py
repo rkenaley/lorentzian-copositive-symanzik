@@ -115,21 +115,18 @@ MUTATIONS = [
 
 
 def run_control(name: str, rel_file: str, target: str, replacement: str, env: dict) -> bool:
+    src = LEAN_SRC / rel_file
+    txt = src.read_text(encoding="utf-8")
+    if target not in txt:
+        print(f"[ERROR] {name}: target snippet not found in {rel_file}", flush=True)
+        return False
+    mutated = txt.replace(target, replacement, 1)
     with tempfile.TemporaryDirectory(prefix=f"lean_ctrl_{name}_") as tmp:
-        work_lean = Path(tmp) / "lean4_core"
-        shutil.copytree(LEAN_SRC, work_lean, ignore=shutil.ignore_patterns(".lake"))
-        if (LEAN_SRC / ".lake").exists():
-            shutil.copytree(LEAN_SRC / ".lake", work_lean / ".lake")
-        f = work_lean / rel_file
-        txt = f.read_text(encoding="utf-8")
-        if target not in txt:
-            print(f"[ERROR] {name}: target snippet not found in {rel_file}")
-            return False
-        f.write_text(txt.replace(target, replacement, 1), encoding="utf-8")
-        mod_name = "LorentzianSymanzik." + Path(rel_file).stem
+        tmp_file = Path(tmp) / src.name
+        tmp_file.write_text(mutated, encoding="utf-8")
         proc = subprocess.run(
-            ["lake", "build", mod_name],
-            cwd=str(work_lean),
+            ["lake", "env", "lean", str(tmp_file)],
+            cwd=str(LEAN_SRC),
             env=env,
             capture_output=True,
             text=True,
@@ -137,7 +134,7 @@ def run_control(name: str, rel_file: str, target: str, replacement: str, env: di
         )
         refused = proc.returncode != 0
         status = "REFUSED (PASS)" if refused else "ACCEPTED (FAIL!)"
-        print(f"  [{status}] {name:38s} -> exit={proc.returncode}")
+        print(f"  [{status}] {name:38s} -> exit={proc.returncode}", flush=True)
         return refused
 
 
