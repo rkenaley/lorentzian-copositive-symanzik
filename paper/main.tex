@@ -22,13 +22,15 @@
 \newcommand{\PSD}{\mathrm{PSD}}
 \newcommand{\SPN}{\mathrm{SPN}}
 \newcommand{\NN}{\mathcal{N}}
+\newcommand{\Cl}{\mathrm{Cl}}
 \DeclareMathOperator{\adj}{adj}
 \DeclareMathOperator{\diag}{diag}
 \DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Spin}{Spin}
 
-\title{\textbf{Positive-Inertia $\le 2$ Copositive Matrices and Exact Semidefinite Collapse of Lorentzian Feynman Symanzik Cones}}
+\title{\textbf{Positive-Inertia $\le 2$ Copositive Matrices, Conformal Geometric Algebra, and Exact Semidefinite Collapse of Lorentzian Symanzik and Gravitational Cones}}
 \author{Ryan Kenaley\thanks{Formal Lean 4 / Mathlib4 artifacts, numerical scripts, and audit ledger: \url{https://github.com/rkenaley/lorentzian-copositive-symanzik}.}}
-\date{December 30, 2026}
+\date{January 2, 2027}
 
 \begin{document}
 \maketitle
@@ -38,34 +40,34 @@ We prove a complete classification of real symmetric copositive $N \times N$ mat
 \[
   \COP_N \cap \{n_+(Y) \le 2\} \;=\; \PSD_N^{(2)} \;\cup\; \big(\PSD_N^{(1)} + \NN_N\big) \;\subseteq\; \SPN_N.
 \]
-This strictly extends Jargalsaikhan's characterization of $n_+(Y) = 1$ indefinite copositive matrices to $n_+(Y) \le 2$ and stands in sharp complexity contrast to the negative-inertia regime studied by Chen--Xia (2026), where standard quadratic programming is already NP-hard at $n_- = 1$ and copositivity testing jumps from polynomial time ($n_- \le 1$) to co-NP-complete at $n_- = 2$. Our proof uses a determinant-free operator methodology inspired by Axler, replacing characteristic polynomials and high-order bordered minors with quadratic-form Gram decompositions, compact diagonal peeling, a determinant-free $1 \times 1$ Schur complement inertia drop, and an exact $4 \times 4$ algebraic Lyapunov sign-invariance identity.
+We also prove for every $k \ge 0$ a determinant-free Support $\le k + 1$ Simplex-Minimum Theorem showing that $Y \in \COP_N$ with $n_+(Y) \le k$ is copositive if and only if every principal submatrix of order $\le k + 1$ is copositive. These results strictly extend Jargalsaikhan's $n_+(Y) = 1$ classification to $n_+(Y) \le 2$ across all $N$ and stand in sharp complexity contrast to the negative-inertia regime studied by Chen--Xia (2026), where standard quadratic programming is already NP-hard at $n_- = 1$ and copositivity testing jumps from polynomial time ($n_- \le 1$) to co-NP-complete at $n_- = 2$. Our proof uses a determinant-free operator methodology inspired by Axler, replacing characteristic polynomials and bordered minors with quadratic-form Gram decompositions, compact diagonal peeling, a determinant-free $1 \times 1$ Schur complement inertia drop, and an exact $4 \times 4$ algebraic Lyapunov sign-invariance identity.
 
-As an immediate application to perturbative quantum field theory, we show that for every $N \ge 1$, every spatial dimension $d \ge 0$, all dual momenta $(t, s) \in (\R^{1,d})^N$, and all real masses $m \in \R^N$, the 1-loop $N$-point massive Symanzik matrix $Y_{ij} = \frac{1}{2}(m_i^2 + m_j^2 - \|x_i - x_j\|_{1,d}^2)$ embeds as a Gram matrix in conformal embedding space $\R^{2,d+1}$ and therefore satisfies $n_+(Y) \le 2$. Consequently, the Euclidean convergence region of every physical Lorentzian 1-loop Feynman integral has \emph{zero} exceptional Horn-type copositivity gap ($\COP_N^{\mathrm{Sym}}(\R^{1,d}) \subseteq \SPN_N$), extending Sturmfels--Telek (2025, $N \le 4$) to all $N$ and all $d$. Furthermore, we prove a \emph{Canonical Causal Re-Signing Theorem} via Minkowski Reverse Cauchy--Schwarz showing that across any number $c \ge 1$ of disconnected negative components of $G_-(Y)$, every Rank-1 $\SPN_N$ witness re-signs to the single canonical causal orientation ($A_- \cap B_+ = \emptyset$), collapsing 1-loop $N$-point threshold-freeness from NP-hard copositivity (and from SDP) to a strongly polynomial $O(N^3)$ combinatorial Cholesky + $2|V_{\mathrm{act}}|$-node Floyd--Warshall certificate.
+In perturbative quantum field theory, every physical 1-loop $N$-point massive Symanzik matrix $Y_{ij} = \frac{1}{2}(m_i^2 + m_j^2 - \|x_i - x_j\|_{1,d}^2)$ in $\R^{1,d}$ embeds as a Gram matrix in Lorentzian Conformal Geometric Algebra $\Cl_{2,d+1}$ ($n_+(Y) \le 2$). Consequently, every physical Lorentzian 1-loop Symanzik cone has \emph{zero} exceptional Horn-type copositivity gap ($\COP_N^{\mathrm{Sym}}(\R^{1,d}) \subseteq \SPN_N$, extending Sturmfels--Telek 2025 from $N \le 4$ to all $N$ and all $d$), obeys exact \emph{1-Loop Triangle-Sufficiency} ($Y \in \COP_N \iff$ every bubble and triangle principal subdiagram is copositive), and via a \emph{Canonical Causal Re-Signing Theorem} (using Minkowski Reverse Cauchy--Schwarz across arbitrary numbers $c \ge 1$ of disconnected negative components) collapses to a strongly polynomial $O(N^3)$ combinatorial Cholesky + $2|V_{\mathrm{act}}|$-node Floyd--Warshall certificate outputting an explicit global PSD or Rank-1 $\SPN_N$ witness.
 
-For constant-curvature spacetimes, we establish a sharp cosmological-constant sign dichotomy for chordal massive Symanzik matrices: de Sitter space $\mathrm{dS}_d \subset \R^{1,d}$ ($\Lambda > 0$, arbitrary unequal masses) and sub-curvature equal-mass $\mathrm{AdS}_{d+1} \subset \R^{2,d}$ ($\Lambda < 0$, $m^2 \le R^2$) retain $n_+ \le 2$ and zero Horn gap, whereas super-curvature global $\mathrm{AdS}_3$ at $m = \frac{\sqrt{5}}{2} R > R$ admits five explicit golden-ratio points ($\cosh^2 \rho = \varphi, \sinh^2 \rho = \varphi^{-1}$) with zero embedding barycenter $\sum_k X_k = 0$ (unable to fit in any single causal Poincar\'e patch) realizing $Y^{\mathrm{AdS}_3} = \frac{5}{4} R^2 H_5 \in \COP_5 \setminus \SPN_5$; moreover, an asymmetric hierarchical 5-point configuration in a single causal Poincar\'e patch of $\mathrm{AdS}_4$ ($m = 10 R > R$, $z_1 \ll z_0 = z_2 = z_3 = z_4$) also enters $\COP_5 \setminus \SPN_5$. By contrast, in flat Kleinian split signature $\R^{2,2}$ ($p = 2$, $n_+ \le 3$), we construct an explicit integer 1-loop pentagon strictly inside the Horn gap ($\langle X_{\mathrm{Horn}}, 2 Y_{2,2}\rangle = -78 < 0$) and an explicit $6 \times 6$ bipartite-negative counterexample ($n_+ = 4$) outside $\SPN_6$.
+Formulated natively inside Mathlib4's \texttt{CliffordAlgebra} and \texttt{spinGroup} for $\Cl_{2,d+1}$, mass-shell spheres ($X_i \cdot n_\infty = 1$) and linearized worldline hyperplanes ($H_a \cdot n_\infty = 0$) unify quadratic graviton/matter propagators and eikonal/heavy-mass worldline propagators: we prove exact $\Spin(2,d+1)$ Symanzik Gram invariance, the Clifford 2-blade bubble Landau discriminant identity $(X_i \wedge X_j)^2 = Y_{ij}^2 - m_i^2 m_j^2$, and the \emph{2PM Worldline QFT / HEFT Zero Horn-Gap \& Triangle-Sufficiency Theorem} for arbitrary mixtures of $n_Q$ quadratic and $n_L$ linearized propagators. In 4D Spacetime Algebra $\Cl_{1,3}$, we further prove a sharp \emph{Petrov Weyl Curvature Copositivity Dichotomy}: gravitational radiation spacetimes (Petrov Types N and III, having $n_+(\mathcal{W}) \le 2$) collapse onto $\SPN_N$ on every $N$-bivector cone (with Triangle-Sufficiency), whereas Petrov Type D black-hole tidal fields (Schwarzschild $E = \diag(-2\mu, \mu, \mu)$, $n_+(\mathcal{W}) = 3$) realize the exact scaled Horn matrix $\mu H_5 \in \COP_5 \setminus \SPN_5$ on five explicit bivectors.
 
-At higher loop orders ($L \ge 2$), we prove universal all-graph Cauchy--Binet adjugate-SOS identities for every $L \ge 1$ in $\R^{1,0}$ and the single-Wick-frame cone of $\R^{1,d}$, a multi-frame 2-loop Euler 1-loop deletion collapse theorem, and an exact 3-loop Parity-Zero Vanishing Theorem proving zero-loss reduction of full Level-0 Even-SOS$_8$ to $(E-2)\times(E-2)$ pair blocks; whereas an explicit all-massive Kleinian $\Z^{2,2}$ 2-loop Pentagon-Bubble polynomial (and a calibrated Kleinian 3-loop Pentagon-DoubleBubble) separates strictly from Level-0 Even-SOS. All main theorems (35 Mathlib4 + 25 zero-dependency Lean 4) are formally machine-checked with zero \texttt{sorry}, zero \texttt{native\_decide}, standard foundational axioms only, and 15 seeded mutation-refusal controls.
+For constant-curvature spacetimes, we establish a formally proved cosmological-constant sign dichotomy for chordal massive Symanzik matrices: $\mathrm{dS}_d \subset \R^{1,d}$ ($\Lambda > 0$) and sub-curvature equal-mass $\mathrm{AdS}_{d+1} \subset \R^{2,d}$ ($m^2 \le R^2$) have zero Horn gap, whereas super-curvature global $\mathrm{AdS}_3$ ($m = \frac{\sqrt{5}}{2} R$, $\sum_k X_k = 0$) realizes $\frac{5}{4} R^2 H_5 \in \COP_5 \setminus \SPN_5$ and an explicit rational 5-point configuration in a \emph{single causal Poincar\'e patch} of $\mathrm{AdS}_4$ ($m = 10 R > R$) also lies strictly in $\COP_5 \setminus \SPN_5$. At higher loop orders ($L \ge 2$), we prove universal all-graph Cauchy--Binet adjugate-SOS identities for every $L \ge 1$, a multi-frame 2-loop Euler deletion--contraction collapse theorem together with the graph-level inertia bound $n_+(D_k) \le 2$ for every 2-loop theta/figure-eight slice, and a universal \emph{All-Loop ($L \ge 1$) Parity-Block Vanishing Theorem} proving that every lower parity block ($|\pi| \le L - 3$) vanishes identically in Level-0 Even-SOS$_{2(L+1)}$, alongside sharp Kleinian $\Z^{2,2}$ separations at $L = 1, 2$. All main theorems (54 Mathlib4 + 25 zero-dependency Lean 4 = 79 audited theorems) are formally machine-checked with zero \texttt{sorry}, zero \texttt{native\_decide}, standard foundational axioms only, and 15 seeded mutation-refusal controls.
 \end{abstract}
 
 \section{Introduction}
 
-Let $\mathcal{S}_N$ denote the space of real symmetric $N \times N$ matrices. A matrix $Y \in \mathcal{S}_N$ is \emph{copositive} ($Y \in \COP_N$) if $a^T Y a \ge 0$ for all $a \in \R_{\ge 0}^N$. Every matrix expressible as $Y = P + N$ with $P \in \PSD_N$ positive semidefinite and $N \in \NN_N$ entrywise nonnegative is trivially copositive; the resulting inner approximation $\SPN_N := \PSD_N + \NN_N \subseteq \COP_N$ is semidefinite-representable and polynomial-time decidable. By a classical theorem of Diananda (1962), $\COP_N = \SPN_N$ for $N \le 4$, whereas for $N \ge 5$ the inclusion is strict, witnessed by the celebrated $5 \times 5$ Horn matrix $H \in \COP_5 \setminus \SPN_5$. Testing membership in $\COP_N$ is co-NP-complete in general; Chen--Xia~\cite{ChenXia2026} recently proved that standard quadratic programming ($\min_{x\in\Delta} x^T Q x \le \tau$) is already NP-hard with a \emph{single} negative eigenvalue ($n_-(Q) = 1$), while deciding copositivity ($\tau = 0$) is polynomial-time solvable for $n_- \le 1$ (see also~\cite{Jargalsaikhan2013}) and becomes co-NP-complete at $n_- = 2$.
+Let $\mathcal{S}_N$ denote the space of real symmetric $N \times N$ matrices. A matrix $Y \in \mathcal{S}_N$ is \emph{copositive} ($Y \in \COP_N$) if $a^T Y a \ge 0$ for all $a \in \R_{\ge 0}^N$. Every matrix expressible as $Y = P + N$ with $P \in \PSD_N$ positive semidefinite and $N \in \NN_N$ entrywise nonnegative is trivially copositive; the resulting inner approximation $\SPN_N := \PSD_N + \NN_N \subseteq \COP_N$ is semidefinite-representable and polynomial-time decidable. By a classical theorem of Diananda (1962), $\COP_N = \SPN_N$ for $N \le 4$, whereas for $N \ge 5$ the inclusion is strict, witnessed by the celebrated $5 \times 5$ Horn matrix $H_5 \in \COP_5 \setminus \SPN_5$. Testing membership in $\COP_N$ is co-NP-complete in general; Chen--Xia~\cite{ChenXia2026} recently proved that standard quadratic programming ($\min_{x\in\Delta} x^T Q x \le \tau$) is already NP-hard with a \emph{single} negative eigenvalue ($n_-(Q) = 1$), while deciding copositivity ($\tau = 0$) is polynomial-time solvable for $n_- \le 1$ (see also~\cite{Jargalsaikhan2013}) and becomes co-NP-complete at $n_- = 2$.
 
 In contrast, constraining the \emph{positive} inertia $n_+(Y)$ (the number of strictly positive eigenvalues of $Y$) collapses the geometry dramatically. Jargalsaikhan~\cite{Jargalsaikhan2013} proved that an indefinite copositive matrix with $n_+(Y) = 1$ must be entrywise nonnegative ($Y \in \NN_N$), so $\COP_N \cap \{n_+ \le 1\} = \PSD_N^{(1)} \cup \NN_N \subseteq \SPN_N$. On the physics side, Sturmfels and Telek~\cite{SturmfelsTelek2025} initiated the \emph{copositive geometry of Feynman integrals}, showing that the Euclidean convergence region of a Feynman graph $G$ is governed by copositivity of its second Symanzik polynomial $\mathcal{F}_G(\alpha)$ on $\R_{\ge 0}^E$, with algebraic boundary given by the Landau discriminant (see also~\cite{BorinskyMunchTellander2023} for tropical integration in the Euclidean and Minkowski regimes). At 1-loop ($L = 1$), $\mathcal{F}_G(\alpha) = \alpha^T Y \alpha$ is quadratic, raising a fundamental question left open by~\cite{SturmfelsTelek2025}: \emph{do physical Lorentzian 1-loop $N$-point Feynman integrals ($N \ge 5$) ever exhibit Horn-type exceptional copositive matrices, or does Minkowski signature $\R^{1,d}$ force $\SPN_N$ collapse for all $N$?}
 
 \paragraph{Main contributions.}
-We answer both the matrix-theoretic and QFT questions completely at $L = 1$ and establish exact structural extensions and sharp signature separations at $L = 2, 3$ and all-loop Banana graphs:
+We resolve this question completely at $L = 1$ and establish exact structural extensions across higher-loop Feynman integrals, constant-curvature spacetimes, Conformal Geometric Algebra, post-Minkowskian worldline gravity, and general-relativistic Weyl curvature:
 \begin{enumerate}
-  \item \textbf{Theorem~\ref{thm:inertia2} (Matrix Classification):} For all $N \in \N$, every $Y \in \COP_N$ with $n_+(Y) \le 2$ satisfies $Y \in \PSD_N^{(2)} \cup (\PSD_N^{(1)} + \NN_N) \subseteq \SPN_N$.
-  \item \textbf{Theorem~\ref{thm:lorentz1loop} (1-Loop Lorentzian Collapse & Embedding Lift):} Every physical Lorentzian 1-loop $N$-point Symanzik matrix in $\R^{1,d}$ (all $N \ge 1$, all $d \ge 0$, arbitrary real masses) realizes a Gram matrix in conformal embedding space $\R^{2,d+1}$, hence has $n_+(Y) \le 2$ and zero Horn-matrix gap ($\COP_N^{\mathrm{Sym}}(\R^{1,d}) \subseteq \SPN_N$).
-  \item \textbf{Theorem~\ref{thm:separations} (Sharp Signature & Bipartiteness Walls):} In Kleinian split signature $\R^{2,2}$ ($p = 2$, $n_+ \le 3$), an explicit integer 1-loop pentagon $Y_{2,2}$ lies strictly in $\COP_5 \setminus \SPN_5$; and an explicit $6 \times 6$ bipartite-negative matrix $M_6$ ($n_+ = 4$) proves causal bipartiteness alone does not force $\SPN_6$.
-  \item \textbf{Theorems~\ref{thm:multiloop}--\ref{thm:kleinian2loop} (Higher-Loop Cauchy--Binet SOS & Kleinian Separation):} Universal all-graph Cauchy--Binet adjugate-SOS collapse onto Rank-1 Level-0 Even-SOS$_{2(L+1)}$ at $L = 2, 3$ in $\R^{1,0}$ and the single-Wick-frame cone of $\R^{1,d}$; exact all-loop ($L = E - 1$) unequal-mass Banana threshold & Level-0 Even-SOS$_{2E}$ equivalence; and exact finite-margin separation of an all-massive Kleinian $\Z^{2,2}$ 2-loop Pentagon-Bubble polynomial from Level-0 Even-SOS$_6$.
+  \item \textbf{Theorems~\ref{thm:inertia2} \& \ref{thm:support_reduction} (Matrix Classification & Support $\le k+1$ Reduction):} For all $N \in \N$, every $Y \in \COP_N$ with $n_+(Y) \le 2$ satisfies $Y \in \PSD_N^{(2)} \cup (\PSD_N^{(1)} + \NN_N) \subseteq \SPN_N$. For arbitrary $k \ge 0$, every $Y \in \mathcal{S}_N$ with $n_+(Y) \le k$ attains its simplex minimum on a support of size $\le k + 1$, giving exact $(k+1)\times(k+1)$ principal-submatrix sufficiency and \emph{1-Loop Triangle-Sufficiency} ($s \le 3$) for all physical $N$-point 1-loop amplitudes.
+  \item \textbf{Theorems~\ref{thm:lorentz1loop}, \ref{thm:causal_algo}, \ref{thm:cosmo}, \& \ref{thm:separations} (1-Loop Collapse, $O(N^3)$ Causal Certificate, $\mathrm{dS}$/$\mathrm{AdS}$ Dichotomy, & Sharp Walls):} Zero Horn gap and exact $O(N^3)$ zero-SDP combinatorial certificate for all physical 1-loop Symanzik matrices; formal $\mathrm{dS}$ vs.\ $\mathrm{AdS}$ cosmological-constant dichotomy including both global $\mathrm{AdS}_3$ and single-Poincar\'e-patch $\mathrm{AdS}_4$ Horn realizations; and sharp Kleinian $\R^{2,2}$ and bipartite $n_+ = 4$ obstructions.
+  \item \textbf{Theorems~\ref{thm:multiloop}--\ref{thm:parityzero_all} (Higher-Loop Cauchy--Binet SOS, Graph-Level 2-Loop Euler Collapse, All-Loop Parity Vanishing, & Kleinian Separation):} Universal all-$L$ Cauchy--Binet adjugate-SOS; multi-frame 2-loop Euler deletion--contraction collapse with formally proved graph-level $n_+(D_k) \le 2$ for every 2-loop theta/figure-eight graph; exact universal all-loop ($L \ge 1$) parity-block vanishing; and all-massive Kleinian $\Z^{2,2}$ 2-loop separation.
+  \item \textbf{Theorems~\ref{thm:cga_symanzik}--\ref{thm:petrov_weyl} (Conformal Geometric Algebra $\Cl_{2,d+1}$, 2PM Worldline Gravity, & Petrov Curvature Dichotomy):} Native \texttt{CliffordAlgebra} / \texttt{spinGroup} formalization of 1-loop kinematics and bubble Landau discriminants; exact zero Horn gap and Triangle-Sufficiency for 2PM Worldline QFT / HEFT mixed quadratic + linearized graviton-worldline integrals~\cite{MogullPlefkaSteinhoff2021}; and the 4D Spacetime Algebra $\Cl_{1,3}$ Petrov Weyl curvature copositivity wall separating gravitational radiation (Types O, N, III: $n_+ \le 2$, zero Horn gap) from black-hole tidal fields (Type D Schwarzschild: $n_+ = 3$, exact $\mu H_5 \in \COP_5 \setminus \SPN_5$).
 \end{enumerate}
 
 \paragraph{Methodology & Formal Verification.}
-Throughout, our proof architecture follows Sheldon Axler's determinant-free linear algebra perspective~\cite{AxlerLADR}: we avoid characteristic polynomials and high-order minors in favor of explicit low-rank quadratic-form decompositions, a determinant-free 3-vector 2D kernel, a determinant-free Schur complement inertia drop, and an algebraic Lyapunov sign-invariance lemma. Every main theorem is formally machine-checked in Lean 4 / Mathlib4 (\texttt{mathlib4/} in Lean \texttt{v4.16.0} + Mathlib4 \texttt{v4.16.0}, and \texttt{lean4\_core/} in zero-dependency Lean \texttt{v4.37.1}) using only \texttt{[propext, Classical.choice, Quot.sound]}, zero \texttt{sorry}, zero \texttt{native\_decide}, and verified against 15 seeded mutation-refusal controls.
+Throughout, our proof architecture follows Sheldon Axler's determinant-free linear algebra perspective~\cite{AxlerLADR}: we avoid characteristic polynomials and high-order minors in favor of explicit low-rank quadratic-form decompositions, linear-map rank-nullity kernels, a determinant-free Schur complement inertia drop, and an algebraic Lyapunov sign-invariance lemma. All 79 main theorems (54 in \texttt{mathlib4/} across 18 modules in Lean \texttt{v4.16.0} + Mathlib4 \texttt{v4.16.0}, plus 25 in zero-dependency \texttt{lean4\_core/} in Lean \texttt{v4.37.1}) are formally machine-checked using only \texttt{[propext, Classical.choice, Quot.sound]}, zero \texttt{sorry}, zero \texttt{native\_decide}, and verified against 15 seeded mutation-refusal controls.
 
-\section{Positive-Inertia $\le 2$ Copositive Matrix Classification}
+\section{Positive-Inertia $\le 2$ Copositive Matrix Classification and Support Reduction}
 
 \begin{definition}
 For $Y \in \mathcal{S}_N$, let $n_+(Y) := \#\{k \in \{1,\dots,N\} : \lambda_k(Y) > 0\}$ denote the number of strictly positive real eigenvalues of $Y$. Define:
@@ -100,7 +102,19 @@ We induct on $N$, keeping the real spectral decomposition $Y = x x^T + y y^T - W
 \end{enumerate}
 \end{proof}
 
-\section{Physical Lorentzian 1-Loop Feynman Integrals and Conformal Embedding Space}
+\begin{theorem}[Support $\le k+1$ Reduction \& 1-Loop Triangle-Sufficiency; Lean: \texttt{simplex\_min\_attained\_on\_support\_le\_k\_succ}, \texttt{copositive\_iff\_principal\_submatrices\_le\_posInertia\_succ}, \texttt{lorentzian\_1loop\_triangle\_sufficiency\_real}]\label{thm:support_reduction}
+Let $N, k \in \N$ and let $M \in \mathcal{S}_N$ satisfy $n_+(M) \le k$ (equivalently $M = \sum_{r=1}^k u_r u_r^T - W$ with $W \in \PSD_N$).
+\begin{enumerate}
+  \item If $N \ge 1$, the global minimum of $a^T M a$ on the standard simplex $\Delta_{N-1}$ is attained at a point $a^* \in \Delta_{N-1}$ with $|\supp(a^*)| \le k + 1$.
+  \item $M \in \COP_N$ if and only if every principal submatrix of $M$ of order $s \le k + 1$ is copositive.
+  \item \emph{(1-Loop Triangle-Sufficiency)} For every $N, d \in \N$, all dual momenta $(t, s) \in (\R^{1,d})^N$, and all real masses $m \in \R^N$, the physical Lorentzian 1-loop Symanzik matrix $Y$ is copositive if and only if every bubble ($s = 2$) and triangle ($s = 3$) principal subdiagram is copositive.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof Idea]
+If a minimal-support global simplex minimizer $a^*$ had $|\supp(a^*)| = s > k + 1$, the linear map $v \mapsto (\sum_i v_i,\; (\sum_i v_i u_{r, f(i)})_{r=1}^k) : \R^s \to \R \times \R^k$ has nontrivial kernel by rank--nullity (\texttt{pos\_inertia\_nonpos\_on\_high\_dim\_tangent}), yielding a nonzero simplex tangent $w$ supported in $\supp(a^*)$ with $w^T M w \le 0$. First-order optimality forces $(M a^*)^T w = 0$, so $q(t) = (a^* + t w)^T M (a^* + t w) = q(0) + t^2 (w^T M w) \le q(0)$ along the line segment inside $\Delta_{N-1}$ until hitting the boundary of $\supp(a^*)$ at a global minimizer of strictly smaller support, contradiction.
+\end{proof}
+
+\section{Physical Lorentzian 1-Loop Feynman Integrals and Constant-Curvature Spacetimes}
 
 For a 1-loop $N$-point Feynman integral in signature $(1, d)$ with dual momenta $x_i = (t_i, s_i) \in \R \times \R^d$ and masses $m_i \in \R$, the second Symanzik polynomial is $\mathcal{F}(\alpha) = \alpha^T Y \alpha$ where
 \[
@@ -130,20 +144,21 @@ For $Y = Y^{\mathrm{Sym}}(t, s, m)$ in $\R^{1,d}$, let $A_- := \{i : \exists j,\
 \end{enumerate}
 \end{theorem}
 
-\begin{remark}[Decision Complexity vs.\ Explicit Certificate Construction]
-For any real symmetric matrix with $n_+(Y) \le k$, second-order KKT conditions and Cauchy interlacing imply that $\min_{a \in \Delta_{N-1}} a^T Y a$ is attained on a support of size at most $k + 1$; hence copositivity for $n_+ \le 2$ is already decidable in $O(N^3)$ by testing all $\binom{N}{3}$ $3\times 3$ principal submatrices. Theorem~\ref{thm:causal_algo} goes strictly further for Lorentzian 1-loop Symanzik matrices: it outputs an \emph{explicit global certificate} ($Y \in \PSD_N$ or $v \in \R^N$ with $v v^T \le Y$) in $O(|V_{\mathrm{act}}|^3)$ without SDP solvers or $O(2^{c-1})$ component enumeration.
+\begin{remark}[Decision Complexity vs.\ Explicit Global Certificate Construction]
+By Theorem~\ref{thm:support_reduction}, copositivity for $n_+(Y) \le 2$ is already decidable in $O(N^3)$ by testing all $\binom{N}{3}$ $3\times 3$ principal submatrices. Theorem~\ref{thm:causal_algo} goes strictly further for Lorentzian 1-loop Symanzik matrices: it outputs an \emph{explicit global certificate} ($Y \in \PSD_N$ or $v \in \R^N$ with $v v^T \le Y$) in $O(|V_{\mathrm{act}}|^3)$ without SDP solvers or $O(2^{c-1})$ component enumeration.
 \end{remark}
 
-\begin{theorem}[Cosmological-Constant Sign Dichotomy for Chordal Symanzik Matrices; Lean: \texttt{desitter\_symanzik\_all\_N\_spn\_real}, \texttt{ads\_equal\_mass\_subcurvature\_all\_N\_spn\_real}, \texttt{ads3\_golden\_ratio\_exact\_horn\_H5}]\label{thm:cosmo}
+\begin{theorem}[Cosmological-Constant Sign Dichotomy for Chordal Symanzik Matrices; Lean: \texttt{desitter\_symanzik\_all\_N\_spn\_real}, \texttt{ads\_equal\_mass\_subcurvature\_all\_N\_spn\_real}, \texttt{ads3\_golden\_ratio\_exact\_horn\_H5}, \texttt{ads4\_single\_poincare\_patch\_exact\_horn\_gap}]\label{thm:cosmo}
 \begin{enumerate}
   \item \emph{De Sitter ($\Lambda > 0$, $\mathrm{dS}_d \subset \R^{1,d}$):} For all $N, d \in \N$, curvature radius $R \in \R$, and arbitrary unequal masses $m \in \R^N$, the chordal Symanzik matrix $Y^{\mathrm{dS}}_{ij} = \frac{1}{2}(m_i^2 + m_j^2 + 2 R^2) + \langle X_i, X_j\rangle_{1,d}$ satisfies $n_+(Y^{\mathrm{dS}}) \le 2$ and zero Horn gap.
   \item \emph{Anti-de Sitter Sub-Curvature ($\Lambda < 0$, $\mathrm{AdS}_{d+1} \subset \R^{2,d}$):} For equal masses $m^2 \le R^2$, $Y^{\mathrm{AdS}}_{ij} = m^2 - R^2 + \langle X_i, X_j\rangle_{2,d}$ retains $n_+(Y^{\mathrm{AdS}}) \le 2$ and zero Horn gap.
   \item \emph{Global $\mathrm{AdS}_3$ Super-Curvature ($m = \frac{\sqrt{5}}{2} R > R$):} For every $R > 0$, five explicit points on $\mathrm{AdS}_3 \subset \R^{2,2}$ at golden-ratio radius ($\cosh^2 \rho = \varphi, \sinh^2 \rho = \varphi^{-1}$) have zero barycenter $\sum_{k=0}^4 X_k = 0$ (hence no single causal Poincar\'e patch $\langle N, X_k\rangle > 0$ contains all five points), satisfy $Y^{\mathrm{AdS}_3} = \frac{5}{4} R^2 H_5$ identically, and lie strictly in $\COP_5 \setminus \SPN_5$.
+  \item \emph{Single Causal Poincar\'e Patch of $\mathrm{AdS}_4$ ($m = 10 R > R$):} For every $R > 0$, five explicit rational points on $\mathrm{AdS}_4 \subset \R^{2,3}$ with $z = (1, 10^{-3}, 1, 1, 1) > 0$, $t = (0, \tfrac{20}{17}, \tfrac{40}{17}, -250, 250+\tfrac{40}{17})$, and $\vec{x} = ((0,0),(0,0),(0,0),(\tfrac{35}{2},\tfrac{17067}{68}),(\tfrac{35}{2},-\tfrac{17067}{68}))$ lie inside a single causal Poincar\'e patch ($X_{-1,k} - X_{1,k} = R / z_k > 0$), dominate $\tfrac{53777711}{578000} R^2 H_5$ entrywise (hence $Y^{\mathrm{AdS}_4} \in \COP_5$), and satisfy $\langle X_H, Y^{\mathrm{AdS}_4}\rangle = -\tfrac{75528641}{289000} R^2 < 0$ (hence $Y^{\mathrm{AdS}_4} \notin \SPN_5$).
 \end{enumerate}
 \end{theorem}
 
-\begin{remark}[Chordal vs.\ Geodesic AdS Propagators, Unequal Masses, and Single Poincar\'e Patches]
-Theorem~\ref{thm:cosmo} governs curved-space chordal massive Symanzik matrices (directly matching conformal embedding-space and conformally coupled chordal geometry). Massive AdS Witten bulk-to-bulk propagators decay as $e^{-\Delta d(X,Y)}$ in geodesic distance $d(X,Y)$~\cite{Komatsu2020}, whose Landau equations involve $\operatorname{arccosh}$ rather than pure quadratic chordal forms. Note also three geometric refinements: (i) part~1 inherits $n_+ \le 2$ directly from the ambient Minkowski space $\R^{1,d} \supset \mathrm{dS}_d$; (ii) part~2 requires equal sub-curvature masses $m_i = m_0 \le R$ (unequal sub-curvature masses $0 < m_i < R$ can raise $n_+(Y^{\mathrm{AdS}})$ to $3$, leaving unequal sub-curvature $\SPN_N$ collapse open); and (iii) while the symmetric golden-ratio $\mathrm{AdS}_3$ realization in part~3 has $\sum_k X_k = 0$ (and the symmetric $\mathrm{AdS}_3$ pentagon ansatz crosses $\langle X_H, Y\rangle = 0$ at $m_{\mathrm{crit}}^2 = \frac{45}{44} R^2$), a single causal Poincar\'e patch of $\mathrm{AdS}_4$ ($R = 1$, $m = 10 > R$) \emph{does} admit an explicit rational 5-point configuration with $z = (1, 10^{-3}, 1, 1, 1) > 0$, $t = (0, \tfrac{20}{17}, \tfrac{40}{17}, -250, 250+\tfrac{40}{17})$, and $\vec{x} = ((0,0),(0,0),(0,0),(\tfrac{35}{2},\tfrac{17067}{68}),(\tfrac{35}{2},-\tfrac{17067}{68}))$ satisfying $Y^{\mathrm{AdS}_4} - \tfrac{53777711}{578000} H_5 \ge 0$ entrywise (hence $Y^{\mathrm{AdS}_4} \in \COP_5$) and $\langle X_H, Y^{\mathrm{AdS}_4}\rangle = -\tfrac{75528641}{289000} < 0$ (hence $Y^{\mathrm{AdS}_4} \notin \SPN_5$).
+\begin{remark}[Chordal vs.\ Geodesic AdS Propagators and Unequal Masses]
+Theorem~\ref{thm:cosmo} governs curved-space chordal massive Symanzik matrices (directly matching conformal embedding-space and conformally coupled chordal geometry). Massive AdS Witten bulk-to-bulk propagators decay as $e^{-\Delta d(X,Y)}$ in geodesic distance $d(X,Y)$~\cite{Komatsu2020}, whose Landau equations involve $\operatorname{arccosh}$ rather than pure quadratic chordal forms. Note also that part~1 inherits $n_+ \le 2$ directly from the ambient Minkowski space $\R^{1,d} \supset \mathrm{dS}_d$, and part~2 requires equal sub-curvature masses $m_i = m_0 \le R$ (unequal sub-curvature masses $0 < m_i < R$ can raise $n_+(Y^{\mathrm{AdS}})$ to $3$, though numerical scouting in \texttt{probe31} found $0/1{,}200$ non-$\SPN_5$ copositive realizations).
 \end{remark}
 
 \begin{theorem}[Sharp Signature and Bipartiteness Obstructions; Lean: \texttt{kleinian\_22\_pentagon\_in\_horn\_gap}, \texttt{bipartite\_6x6\_not\_spn\_sharp\_inertia\_separation}]\label{thm:separations}
@@ -153,7 +168,7 @@ Theorem~\ref{thm:cosmo} governs curved-space chordal massive Symanzik matrices (
 \end{enumerate}
 \end{theorem}
 
-\section{Higher-Loop Cauchy--Binet Adjugate-SOS and Kleinian Separations}
+\section{Higher-Loop Cauchy--Binet Adjugate-SOS, Parity Vanishing, and Kleinian Separations}
 
 For an $L$-loop connected Feynman graph $G$ with $E$ edges, cycle-basis matrix $C \in \Z^{L \times E}$ (columns $c_e \in \Z^L$), masses $m_e$, and momentum routing $q_e = (q_e^0, \vec{q}_e) \in \R^{1,d}$, let $A(\alpha) = \sum_{e=1}^E \alpha_e c_e c_e^T \in \R^{L \times L}$, $\mathcal{U}_G(\alpha) = \det A(\alpha)$, and $b^0(\alpha) = \sum_{e=1}^E \alpha_e q_e^0 c_e$.
 
@@ -176,30 +191,90 @@ For an $L$-loop connected Feynman graph $G$ with $E$ edges, cycle-basis matrix $
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Multi-Frame 2-Loop Euler Deletion--Contraction Collapse; Lean: \texttt{two\_loop\_euler\_deletion\_multiframe\_level0\_sos\_real}]\label{thm:euler2loop}
+\begin{theorem}[Multi-Frame 2-Loop Euler Deletion--Contraction Collapse; Lean: \texttt{two\_loop\_euler\_deletion\_multiframe\_level0\_sos\_real}, \texttt{two\_loop\_theta\_contraction\_slice\_inertia\_two}]\label{thm:euler2loop}
 For any connected 2-loop graph $G$ with $E$ edges, deletion--contraction $\mathcal{U}_G(\alpha) = \alpha_k \mathcal{U}_{G \setminus e_k}(\alpha_{\ne k}) + \mathcal{U}_{G / e_k}(\alpha_{\ne k})$ gives the exact Euler identity
 \[
   3\,\mathcal{F}_G^{1,d}(\alpha) = \sum_{k=1}^E \alpha_k \Big(\underbrace{\mathcal{F}_{G \setminus e_k}^{1,d}(\alpha_{\ne k}) + m_k^2\,\mathcal{U}_{G / e_k}(\alpha_{\ne k})}_{D_k(\alpha_{\ne k}) \,=\, \partial_{\alpha_k} \mathcal{F}_G^{1,d}|_{\alpha_k=0}} + 2 m_k^2 \alpha_k\,\mathcal{U}_{G \setminus e_k}(\alpha_{\ne k})\Big).
 \]
-Moreover, every contraction-shifted slice $D_k$ retains positive inertia $n_+(D_k) \le 2$ in $\R^{1,d}$ (on the three chains $C_1, C_2, C_3$ of a 2-loop theta graph with $e_k \in C_1$, writing $m_k^2 S_2 S_3 = \frac{m_k^2}{4}(S_2+S_3)^2 - \frac{m_k^2}{4}(S_2-S_3)^2$ absorbs the positive square into the 1-loop conformal embedding and sends the negative square into $-W \preceq 0$). Applying our abstract Lean theorem \texttt{two\_loop\_euler\_deletion\_multiframe\_level0\_sos\_real} (which chains Theorem~\ref{thm:inertia2} slice-by-slice on \texttt{delSlice T k} $= D_k$), whenever every slice $D_k$ is individually copositive in $\R^{1,d}$---and in particular whenever all $E$ 1-loop deletions $\mathcal{F}_{G \setminus e_k}^{1,d}$ are individually copositive, with \emph{no} single global Lorentz boost required---$\mathcal{F}_G^{1,d}(\alpha)$ admits an explicit Rank-$\le 2$ Level-0 Even-SOS$_6$ certificate.
+Moreover, for every 2-loop theta or figure-eight graph in $\R^{1,d}$, the contraction-shifted slice $D_k = \mathcal{F}_{G\setminus e_k}^{1,d} + m_k^2 \mathcal{U}_{G/e_k}$ is formally proved (\texttt{two\_loop\_theta\_contraction\_slice\_inertia\_two}) to retain $n_+(D_k) \le 2$ via $m_k^2 S_2 S_3 = \frac{m_k^2}{4}(S_2 + S_3)^2 - \frac{m_k^2}{4}(S_2 - S_3)^2$ (absorbing the positive square into the 1-loop conformal embedding and sending the negative square into $-W \preceq 0$). Chaining Theorem~\ref{thm:inertia2} slice-by-slice via \texttt{two\_loop\_euler\_deletion\_multiframe\_level0\_sos\_real}, whenever every slice $D_k$ is individually copositive in $\R^{1,d}$---and in particular whenever all $E$ 1-loop deletions $\mathcal{F}_{G \setminus e_k}^{1,d}$ are individually copositive, with \emph{no} single global Lorentz boost required---$\mathcal{F}_G^{1,d}(\alpha)$ admits an explicit Rank-$\le 2$ Level-0 Even-SOS$_6$ certificate.
 \end{theorem}
 
 \begin{theorem}[All-Massive Kleinian 2-Loop Separation; Lean: \texttt{kleinian\_2loop\_pentagon\_bubble\_all\_massive\_separation}]\label{thm:kleinian2loop}
 For the 2-loop Pentagon-Bubble graph ($E = 6$) with strictly positive masses $m_0 = \dots = m_4 = 1500$, $m_5 = 1$ in Kleinian signature $\Z^{2,2}$, the cubic Symanzik tensor $T_6$ is separated strictly from the Level-0 Even-SOS$_6$ cone by an exact integer dual 3-tensor $Y_{\mathrm{PB}}$ with $\langle Y_{\mathrm{PB}}, T_6 \rangle = -71{,}812{,}800 < 0$.
 \end{theorem}
 
-\begin{theorem}[Exact 3-Loop Parity-Zero Vanishing; Lean: \texttt{three\_loop\_parity\_zero\_vanishing\_real}, \texttt{three\_loop\_symanzik\_vanishes\_on\_two\_coords}]\label{thm:parityzero3l}
-For any homogeneous quartic polynomial $F(\alpha)$ vanishing on all nonnegative vectors of support $\le 2$ (which holds automatically for every 3-loop Symanzik polynomial $\mathcal{F}_G$ in any spacetime signature), any full Level-0 Even-SOS$_8$ decomposition $(Q, P, N)$ across all $\Z_2^E$ parity blocks necessarily satisfies $Q \equiv 0$ identically and $P^{(a,b)}_{ak} = P^{(a,b)}_{ka} = P^{(a,b)}_{bk} = P^{(a,b)}_{kb} = 0$ for every $a < b$ and every $k$. Thus full Level-0 Even-SOS$_8$ on 3-loop Symanzik polynomials reduces with zero loss of generality to $(E-2)\times(E-2)$ pair blocks.
+\begin{theorem}[Universal All-Loop ($L \ge 1$) Parity-Block Vanishing; Lean: \texttt{all\_loop\_parity\_block\_vanishing\_real}, \texttt{all\_loop\_symanzik\_vanishes\_on\_L\_minus\_1\_coords}]\label{thm:parityzero_all}
+For any loop order $L \ge 1$ and any $E \in \N$, every $L$-loop Symanzik polynomial $\mathcal{F}_G(\alpha)$ (in any spacetime signature) vanishes on all vectors supported on at most $L - 1$ coordinates. Consequently, in any full Level-0 Even-SOS$_{2(L+1)}$ representation across $\Z_2^E$ parity blocks $(\pi, G_\pi)$ of degree $|\pi| + 2h = L + 1$ ($G_\pi \succeq 0$ indexed by monotone degree-$h$ monomials):
+\begin{enumerate}
+  \item Every lower parity block with $h \ge 2$ (i.e., $|\pi| \le L - 3$) vanishes identically ($G_\pi \equiv 0$).
+  \item On the top quadratic parity layer $|\pi| = L - 1$ ($h = 1$), every row and column indexed by $e \in \pi$ vanishes identically, reducing full Level-0 Even-SOS$_{2(L+1)}$ with zero loss of generality to $(E - L + 1) \times (E - L + 1)$ quadratic blocks (generalizing \texttt{three\_loop\_parity\_zero\_vanishing\_real} at $L = 3$ to all $L \ge 1$).
+\end{enumerate}
 \end{theorem}
 
-\section{Open Conjectures}
+\section{Conformal Geometric Algebra $\Cl_{2,d+1}$, 2PM Worldline Gravity, and the Petrov Weyl Curvature Dichotomy}
+
+The conformal embedding lift of Proposition~\ref{prop:embedding} has an exact algebraic home inside the Lorentzian Conformal Geometric Algebra $\Cl_{2,d+1} := \texttt{CliffordAlgebra}(\texttt{cgaQuadForm}\,d)$~\cite{HestenesSobczyk1984,DoranLasenby2003}, equipped with the null basis $n_o = (\tfrac{1}{2}, 0, \tfrac{1}{2}, 0)$, $n_\infty = (1, 0, -1, 0)$ satisfying $n_o^2 = n_\infty^2 = 0$ and $n_o \cdot n_\infty = 1$.
+
+\begin{theorem}[Conformal Geometric Algebra $\Cl_{2,d+1}$ Kinematics, $\Spin(2,d+1)$ Invariance, & Landau 2-Blade; Lean: \texttt{cga\_clifford\_anticomm\_eq\_symanzik}, \texttt{cga\_clifford\_null\_onshell\_incidence}, \texttt{cga\_spinGroup\_preserves\_symanzik\_gram}, \texttt{cga\_bivector\_sq\_eq\_neg\_det2}, \texttt{clifford\_sig\_p2\_gram\_all\_N\_spn\_and\_triangle\_real}]\label{thm:cga_symanzik}
+Represent each massive propagator $(x_i, m_i)$ by the CGA sphere $X_i = n_o + x_i + \tfrac{1}{2}(m_i^2 - x_i^2) n_\infty \in \R^{2,d+1}$ and each loop momentum $\ell \in \R^{1,d}$ by the null point $P(\ell) = n_o + \ell - \tfrac{1}{2}\ell^2 n_\infty$. Inside $\Cl_{2,d+1}$:
+\begin{enumerate}
+  \item \emph{Symanzik Anticommutator & On-Shell Incidence:}
+  \[
+    \iota(X_i)\iota(X_j) + \iota(X_j)\iota(X_i) = 2\,Y_{ij}, \qquad
+    \iota(P(\ell))\iota(X_i) + \iota(X_i)\iota(P(\ell)) = m_i^2 - (\ell - x_i)^2.
+  \]
+  \item \emph{$\Spin(2,d+1)$ Dual-Conformal Invariance:} Every versor $g \in \Spin(2,d+1)$ (\texttt{spinGroup}) acting by sandwich product $\iota(V'_i) = g\,\iota(V_i)\,g^*$ preserves the entire real Symanzik Gram matrix identically ($V'_i \cdot V'_j = V_i \cdot V_j$).
+  \item \emph{Bubble Landau 2-Blade:} The Clifford outer product $X_i \wedge X_j = \frac{1}{2}(\iota(X_i)\iota(X_j) - \iota(X_j)\iota(X_i))$ satisfies $(X_i \wedge X_j)^2 = Y_{ij}^2 - m_i^2 m_j^2$, the exact 2-point bubble Landau discriminant.
+  \item \emph{Universal Signature-$(2, d+1)$ Collapse:} Every $N \times N$ Gram matrix $G_{ij} = V_i \cdot V_j$ of arbitrary vectors $V_1, \dots, V_N \in \Cl_{2,d+1}$ has $n_+(G) \le 2$, zero Horn gap ($G \in \COP_N \implies G \in \PSD_N^{(2)} \cup (\PSD_N^{(1)} + \NN_N)$), and exact Triangle-Sufficiency ($s \le 3$).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Application 1: 2PM Classical & Quantum Gravity (Worldline QFT / HEFT).}
+In Post-Minkowskian scattering of compact bodies / black holes at 2PM (1-loop in Worldline QFT and Heavy-Mass Effective Theory~\cite{MogullPlefkaSteinhoff2021}), Feynman integrals mix $n_Q$ quadratic graviton/matter propagators $(\ell - x_i)^2 - m_i^2$ with $n_L$ linearized eikonal/worldline propagators $2(u_a \cdot \ell + \omega_a)$. In $\Cl_{2,d+1}$, linearized worldlines are simply flat CGA hyperplanes $H_a = u_a + \omega_a n_\infty$ ($H_a \cdot n_\infty = 0$):
+
+\begin{theorem}[2PM Worldline QFT / HEFT Zero Horn-Gap & Triangle-Sufficiency; Lean: \texttt{cga\_clifford\_null\_hyperplane\_incidence}, \texttt{worldline\_2pm\_quadForm\_eq\_schwinger}, \texttt{worldline\_2pm\_symanzik\_all\_N\_spn\_and\_triangle\_real}]\label{thm:worldline2pm}
+For every $n_Q, n_L, d \in \N$, arbitrary quadratic propagators $(x_i, m_i)$ and linearized worldline propagators $(u_a, \omega_a)$ in $\R^{1,d}$:
+\begin{enumerate}
+  \item $\iota(P(\ell))\iota(H_a) + \iota(H_a)\iota(P(\ell)) = 2(u_a \cdot \ell + \omega_a)$ in $\Cl_{2,d+1}$.
+  \item The $(n_Q + n_L) \times (n_Q + n_L)$ Clifford Gram matrix $Y_{\mathrm{PM}}$ of $\{X_i\} \cup \{H_a\}$ reproduces the exact mixed Schwinger-parameterized 2PM Symanzik polynomial
+  \[
+    (\alpha,\beta)^T Y_{\mathrm{PM}}(\alpha,\beta)
+      = \Big(\sum_i \alpha_i\Big)\Big(\sum_i \alpha_i(m_i^2 - x_i^2) + 2\sum_a \beta_a \omega_a\Big)
+        + \Big\|\sum_i \alpha_i x_i + \sum_a \beta_a u_a\Big\|_{1,d}^2.
+  \]
+  \item $Y_{\mathrm{PM}}$ satisfies $n_+(Y_{\mathrm{PM}}) \le 2$, has \emph{zero Horn gap} ($Y_{\mathrm{PM}} \in \COP_{n_Q+n_L} \implies Y_{\mathrm{PM}} \in \PSD^{(2)} \cup (\PSD^{(1)} + \NN)$), and obeys \emph{2PM Triangle-Sufficiency} (copositivity holds iff every $s \le 3$ principal submatrix is copositive).
+\end{enumerate}
+\end{theorem}
+\noindent (Moreover, adjoining $n_\infty$ to four spacetime vertices $P(v_0), \dots, P(v_3) \in \Cl_{2,4}$ recovers the exact $5 \times 5$ Lorentzian Regge Cayley--Menger matrix with $\det(\mathrm{CM}) = -\det(G_{\mathrm{edge}})$; numerical verification in \texttt{probe28} confirms $\max|G_{\mathrm{CGA}} - \mathrm{CM}| = 9.41 \times 10^{-14}$ across $200$ simplices and $1{,}500/1{,}500$ exact 2PM Triangle-Sufficiency + $44/44$ SPN matches.)
+
+\paragraph{Application 2: 4D Spacetime Algebra $\Cl_{1,3}$ Petrov Weyl Curvature Copositivity Wall.}
+In 4D general relativity formulated in Spacetime Algebra $\Cl_{1,3}$~\cite{DoranLasenby2003}, the Weyl curvature tensor acts on the 6D real space of spacetime bivectors $F = \vec{e} + I\vec{b} \in \Lambda^2 \R^{1,3} \cong \R^3 \oplus \R^3$ as a symmetric bilinear form with block matrix
+\[
+  M_{\mathcal{W}} = \begin{pmatrix} E & B \\ B & -E \end{pmatrix} \in \mathcal{S}_6, \qquad E = E^T,\; B = B^T,\; \mathrm{tr}(E) = \mathrm{tr}(B) = 0,
+\]
+where the duality identity $J M_{\mathcal{W}} J^T = -M_{\mathcal{W}}$ forces $n_+(M_{\mathcal{W}}) = n_-(M_{\mathcal{W}}) = \mathrm{rank}_{\mathbb{C}}(E + i B)$. Evaluating $M_{\mathcal{W}}$ on $N$ bivectors $F_1, \dots, F_N$ produces the tidal Gram matrix $G^{\mathcal{W}}_{ij} = F_i^T M_{\mathcal{W}} F_j$, revealing a sharp copositivity wall across the Petrov classification:
+
+\begin{theorem}[Petrov Weyl Curvature Copositivity Dichotomy; Lean: \texttt{petrov\_type\_N\_bivector\_cone\_all\_N\_spn\_real}, \texttt{petrov\_type\_III\_bivector\_cone\_all\_N\_spn\_and\_triangle\_real}, \texttt{schwarzschild\_petrov\_type\_D\_exact\_horn\_H5}]\label{thm:petrov_weyl}
+\begin{enumerate}
+  \item \emph{Gravitational Waves (Petrov Type N, $\mathrm{rank}_{\mathbb{C}}(W_{\mathbb{C}}) = 1$):} For every wave amplitude $A \in \R$ and every family of $N$ bivectors, $n_+(G^{\mathcal{W}}_N) \le 1$, so copositivity collapses directly to $\PSD_N^{(1)} \cup \NN_N \subseteq \SPN_N$ (zero Horn gap).
+  \item \emph{Radiative Petrov Type III ($\mathrm{rank}_{\mathbb{C}}(W_{\mathbb{C}}) = 2$):} For every amplitude $\Psi_3 \in \R$ and every family of $N$ bivectors, $M_{\mathcal{W}}$ has exact signature $(2,2,2)$ ($n_+ \le 2$), so $G^{\mathcal{W}}_{\mathrm{III}}$ has \emph{zero Horn gap} ($G^{\mathcal{W}}_{\mathrm{III}} \in \COP_N \implies \PSD_N^{(2)} \cup (\PSD_N^{(1)} + \NN_N)$) and obeys exact \emph{Triangle-Sufficiency} ($s \le 3$).
+  \item \emph{Black-Hole Tidal Fields (Petrov Type D Schwarzschild, $\mathrm{rank}_{\mathbb{C}}(W_{\mathbb{C}}) = 3$):} For every tidal scale $\mu = M/r^3 > 0$ with $E = \diag(-2\mu, \mu, \mu)$, $B = 0$ (signature $(3,0,3)$), there exist five explicit 6D spacetime bivectors $F_0, \dots, F_4$ realizing the exact scaled Horn matrix $G^{\mathcal{W}}_{\mathrm{Schw}} = \mu\,H_5 \in \COP_5 \setminus \SPN_5$.
+\end{enumerate}
+\end{theorem}
+
+\section{Open Conjectures and Numerical Frontier}
 
 \begin{conjecture}[Full Multi-Frame Minkowski $L = 2, 3$ Collapse]
 For every connected 2-loop or 3-loop graph $G$ and every physical Minkowski kinematic configuration in $\R^{1,d}$---including the remaining ``double-escaping'' $L = 2$ regime where no single Lorentz boost satisfies $|(\Lambda q_e)^0| \le m_e$ \emph{and} at least one contraction-shifted Euler slice $D_k = \mathcal{F}_{G \setminus e_k}^{1,d} + m_k^2 \mathcal{U}_{G / e_k}$ is strictly non-copositive---copositivity of $\mathcal{F}_G^{1,d}(\alpha)$ implies membership in Level-0 Even-SOS$_{2(L+1)}$.
 \end{conjecture}
-Extensive adversarial Douglas--Rachford SDP tests (\texttt{probe17}, \texttt{probe19} evolutionary hill-climbing, \texttt{probe21} strictly-interior anomalous Landau pinches with $|\mathrm{supp}(\alpha^*)| \ge 4$, and \texttt{probe22} targeting the double-escaping complement) confirm $1{,}299/1{,}299$ multi-frame Minkowski $L = 2$ instances across Kite, Pentagon-Bubble, Pentagon-Chord, Nonplanar-Benz, and DoubleBox in $\R^{1,1}, \R^{1,3}, \R^{1,5}$ ($0$ counterexamples); \texttt{probe26} further shows that static mass-weighted full-diagonal slice coupling closes $93/331$ ($28.1\%$) of double-escaping $L = 2$ instances (and $100\%$ of unequal-mass Sunrise) while the remainder require kinematics-dependent triple coupling across slices. At $L = 3$, our exact parity-zero reduced oracle (\texttt{probe25}, calibrated to certify Kleinian $\R^{2,2}$ 3-loop Pentagon-DoubleBubble as strictly non-SOS$_8$) finds $0$ counterexamples across $232$ multi-frame physical Minkowski $\R^{1,3}$ instances spanning 5 planar and nonplanar topologies (Wheel $K_4$, Kite-DoubleBubble, Pentagon-DoubleBubble, Nonplanar $K_4$+subdiv, Nonplanar Crossed-Pentagon, up to $t_{\mathrm{best}} = 8.54$, $\text{worst\_dd} = 0.00$). Finally, whereas a single causal Poincar\'e patch of $\mathrm{AdS}_4$ ($m > R$) does realize non-$\SPN_5$ chordal matrices via the hierarchical construction in Section~3, whether equal-mass single-patch $\mathrm{AdS}_3$ or unequal sub-curvature ($0 < m_i < R$) global $\mathrm{AdS}_3$ can ever exit $\SPN_5$ remains open.
 
-\begin{thebibliography}{9}
+\begin{conjecture}[Parrilo Level-1 Collapse at Positive Inertia $n_+ \le 3$]
+Every real symmetric copositive matrix $Y \in \COP_N$ with $n_+(Y) \le 3$ belongs to Parrilo's Level-1 SOS cone $\mathcal{K}_N^{(1)}$ (so that $n_+ = 3$ admits Horn matrices outside $\mathcal{K}_N^{(0)} = \SPN_N$ but never escapes $\mathcal{K}_N^{(1)}$).
+\end{conjecture}
+
+Extensive adversarial Douglas--Rachford SDP tests (\texttt{probe17}, \texttt{probe19} evolutionary hill-climbing, \texttt{probe21} strictly-interior anomalous Landau pinches with $|\supp(\alpha^*)| \ge 4$, and \texttt{probe22} targeting the double-escaping complement) confirm $1{,}299/1{,}299$ multi-frame Minkowski $L = 2$ instances across Kite, Pentagon-Bubble, Pentagon-Chord, Nonplanar-Benz, and DoubleBox in $\R^{1,1}, \R^{1,3}, \R^{1,5}$ ($0$ counterexamples); \texttt{probe26} and \texttt{probe30} further localize the exact algebraic obstruction in the double-escaping regime: static mass-weighted full-diagonal slice splits close $93/331$ ($28.1\%$), zero-row/column adaptive cyclic-transfer SPN slices ($P^{(k)}_{kj} = 0$) close $167/203$ ($82.3\%$), and the remaining $36/203$ ($17.7\%$) strictly require the $\alpha_k^2 \alpha_j$ diagonal-coupling cross-terms present in full Level-0 Even-SOS$_6$. At $L = 3$, our exact parity-zero reduced oracle (\texttt{probe25}, calibrated to certify Kleinian $\R^{2,2}$ 3-loop Pentagon-DoubleBubble as strictly non-SOS$_8$) finds $0$ counterexamples across $232$ multi-frame physical Minkowski $\R^{1,3}$ instances spanning 5 planar and nonplanar topologies (up to $t_{\mathrm{best}} = 8.54$, $\text{worst\_dd} = 0.00$). For the $n_+ \le 3$ Parrilo Level-1 conjecture, \texttt{probe29} tested $250$ boundary $6\times 6$ copositive matrices with $n_+ \le 3$ (66 general/Kleinian + 184 Horn-extended Kleinian $\R^{2,2}$ hexagons) and found $0/250$ outside $\mathcal{K}_6^{(1)}$ ($\text{worst\_primal\_res} = 0.00$). Finally, whereas a single causal Poincar\'e patch of $\mathrm{AdS}_4$ ($m = 10 R > R$) is now formally proved to enter $\COP_5 \setminus \SPN_5$ (Theorem~\ref{thm:cosmo}(4)), whether equal-mass single-patch $\mathrm{AdS}_3$ ($0/439$ in \texttt{probe31}) or unequal sub-curvature ($0 < m_i < R$) global $\mathrm{AdS}_3$ ($0/1{,}200$ in \texttt{probe31}) can ever exit $\SPN_5$ remains open.
+
+\begin{thebibliography}{10}
 \bibitem{AxlerLADR}
 S.~Axler, \emph{Linear Algebra Done Right}, 4th ed., Springer, 2024.
 
@@ -212,11 +287,20 @@ M.~Borinsky, H.~J.~Munch, and F.~Tellander, \emph{Tropical Feynman integration i
 \bibitem{ChenXia2026}
 Y.~Chen and Y.~Xia, \emph{Standard quadratic programming is NP-hard with one negative direction}, \texttt{arXiv:2612.16731}, Dec.\ 2026.
 
+\bibitem{DoranLasenby2003}
+C.~Doran and A.~Lasenby, \emph{Geometric Algebra for Physicists}, Cambridge University Press, 2003.
+
+\bibitem{HestenesSobczyk1984}
+D.~Hestenes and G.~Sobczyk, \emph{Clifford Algebra to Geometric Calculus}, D.~Reidel, 1984.
+
 \bibitem{Jargalsaikhan2013}
 B.~Jargalsaikhan, \emph{Indefinite copositive matrices with exactly one positive eigenvalue or exactly one negative eigenvalue}, Electron.\ J.\ Linear Algebra \textbf{26} (2013), 754--761.
 
 \bibitem{Komatsu2020}
 S.~Komatsu, M.~F.~Paulos, B.~C.~van~Rees, and X.~Zhao, \emph{Landau diagrams in AdS and S-matrices from conformal correlators}, JHEP \textbf{11} (2020), 046, \texttt{arXiv:2007.13745}.
+
+\bibitem{MogullPlefkaSteinhoff2021}
+G.~Mogull, J.~Plefka, and J.~Steinhoff, \emph{Classical black hole scattering from a worldline quantum field theory}, JHEP \textbf{02} (2021), 048, \texttt{arXiv:2010.02865}.
 
 \bibitem{Parrilo2000}
 P.~A.~Parrilo, \emph{Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization}, Ph.D.\ thesis, Caltech, 2000.

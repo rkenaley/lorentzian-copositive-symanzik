@@ -1,13 +1,18 @@
 import InertiaTwoMathlib.RealInertiaTwo
 import InertiaTwoMathlib.RealAlgebraicPillars
 import InertiaTwoMathlib.UnifiedTheorem
+import InertiaTwoMathlib.SupportReduction
 import InertiaTwoMathlib.AllLoopCauchyBinet
 import InertiaTwoMathlib.TwoLoopEulerDeletion
 import InertiaTwoMathlib.CosmologicalConstantDichotomy
 import InertiaTwoMathlib.ThreeLoopParityZero
+import InertiaTwoMathlib.AllLoopParityZero
 import InertiaTwoMathlib.CausalAlgorithm
+import InertiaTwoMathlib.ConformalGeometricAlgebra
+import InertiaTwoMathlib.WorldlineGravityCGA
+import InertiaTwoMathlib.PetrovWeylCopositivity
 
--- Axiom hygiene audit for all real-analysis bridge + grand unified + all-loop Mathlib4 v4.16.0 theorems
+-- Axiom hygiene audit for all real-analysis bridge + grand unified + all-loop + GA gravity Mathlib4 v4.16.0 theorems
 #print axioms InertiaTwoMathlib.spectral_pos_inertia_le_two_decomp
 #print axioms InertiaTwoMathlib.copos_strict_interior_zero_implies_psd
 #print axioms InertiaTwoMathlib.exists_max_trace_diag_peel
@@ -27,6 +32,10 @@ import InertiaTwoMathlib.CausalAlgorithm
 #print axioms InertiaTwoMathlib.copositive_inertia_two_classification_real
 #print axioms InertiaTwoMathlib.copositive_inertia_two_spn_real
 #print axioms InertiaTwoMathlib.lorentzian_symanzik_all_N_spn_real
+#print axioms InertiaTwoMathlib.pos_inertia_nonpos_on_high_dim_tangent
+#print axioms InertiaTwoMathlib.simplex_min_attained_on_support_le_k_succ
+#print axioms InertiaTwoMathlib.copositive_iff_principal_submatrices_le_posInertia_succ
+#print axioms InertiaTwoMathlib.lorentzian_1loop_triangle_sufficiency_real
 #print axioms InertiaTwoMathlib.det_add_vecMulVec
 #print axioms InertiaTwoMathlib.det_mul_cauchy_binet
 #print axioms InertiaTwoMathlib.kirchhoff_det_eq_sum_squares
@@ -34,12 +43,27 @@ import InertiaTwoMathlib.CausalAlgorithm
 #print axioms InertiaTwoMathlib.all_loop_single_wick_frame_level0_sos_real
 #print axioms InertiaTwoMathlib.euler_cubic_deletion_identity
 #print axioms InertiaTwoMathlib.two_loop_euler_deletion_multiframe_level0_sos_real
+#print axioms InertiaTwoMathlib.two_loop_theta_contraction_slice_inertia_two
 #print axioms InertiaTwoMathlib.desitter_symanzik_all_N_spn_real
 #print axioms InertiaTwoMathlib.ads_equal_mass_subcurvature_all_N_spn_real
 #print axioms InertiaTwoMathlib.ads3_golden_ratio_exact_horn_H5
+#print axioms InertiaTwoMathlib.ads4_single_poincare_patch_exact_horn_gap
 #print axioms InertiaTwoMathlib.three_loop_parity_zero_vanishing_real
 #print axioms InertiaTwoMathlib.three_loop_symanzik_vanishes_on_two_coords
+#print axioms InertiaTwoMathlib.all_loop_parity_block_vanishing_real
+#print axioms InertiaTwoMathlib.all_loop_symanzik_vanishes_on_L_minus_1_coords
 #print axioms InertiaTwoMathlib.reverse_cauchy_schwarz_minkowski
 #print axioms InertiaTwoMathlib.lorentzian_rank1_canonical_causal_resigning_real
 #print axioms InertiaTwoMathlib.fixed_sign_rank1_iff_two_copy_potential_real
 #print axioms InertiaTwoMathlib.lorentzian_1loop_exact_combinatorial_certificate_real
+#print axioms InertiaTwoMathlib.cga_clifford_anticomm_eq_symanzik
+#print axioms InertiaTwoMathlib.cga_clifford_null_onshell_incidence
+#print axioms InertiaTwoMathlib.cga_spinGroup_preserves_symanzik_gram
+#print axioms InertiaTwoMathlib.cga_bivector_sq_eq_neg_det2
+#print axioms InertiaTwoMathlib.clifford_sig_p2_gram_all_N_spn_and_triangle_real
+#print axioms InertiaTwoMathlib.cga_clifford_null_hyperplane_incidence
+#print axioms InertiaTwoMathlib.worldline_2pm_quadForm_eq_schwinger
+#print axioms InertiaTwoMathlib.worldline_2pm_symanzik_all_N_spn_and_triangle_real
+#print axioms InertiaTwoMathlib.petrov_type_N_bivector_cone_all_N_spn_real
+#print axioms InertiaTwoMathlib.petrov_type_III_bivector_cone_all_N_spn_and_triangle_real
+#print axioms InertiaTwoMathlib.schwarzschild_petrov_type_D_exact_horn_H5

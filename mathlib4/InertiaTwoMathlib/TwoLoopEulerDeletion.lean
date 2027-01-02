@@ -342,4 +342,178 @@ theorem two_loop_euler_deletion_multiframe_level0_sos_real {E : ℕ}
     rw [h3, heuler, hsplit_del]
     ring
 
+--------------------------------------------------------------------------------
+-- Milestone 4C: Graph-Level Proof that Contraction-Shifted Slices D_k Have n_+ <= 2
+--------------------------------------------------------------------------------
+
+/-- Contraction-shifted 2-loop theta-graph Euler slice `D_k = F_{G \ e_k}^{1,d} + m_k^2 U_{G / e_k}`
+    on `E` edges partitioned into three disjoint chains `C₁, C₂, C₃` (with `e_k ∈ C₁`):
+    - On the 1-loop cycle `C₂ ∪ C₃`, `D_k` equals the 1-loop Lorentzian Symanzik matrix
+      `lorentzianSymanzikR d t s m` PLUS the contraction-mass cross-chain coupling
+      `(m_k^2 / 2)` between `C₂` and `C₃` (encoding `m_k^2 S_2 S_3`).
+    - Between bridge edges `e ∈ C₁ \ {k}` (with shifted bridge coefficient `b e := m_e^2 + m_k^2 - P_e^2`)
+      and cycle edges `j ∈ C₂ ∪ C₃`, `D_k` has entry `(b e) / 2` (encoding `b_e α_e (S_2 + S_3)`).
+    - All entries on `C₁ × C₁` (and row/col `k`) vanish. -/
+noncomputable def twoLoopThetaSliceR {E : ℕ} (d : ℕ)
+    (inC2 inC3 : Fin E → Prop) [DecidablePred inC2] [DecidablePred inC3]
+    (t : Fin E → ℝ) (s : Fin E → Fin d → ℝ) (m b : Fin E → ℝ) (mk : ℝ) :
+    Matrix (Fin E) (Fin E) ℝ :=
+  Matrix.of fun i j =>
+    let onLoop := fun e => inC2 e ∨ inC3 e
+    if onLoop i ∧ onLoop j then
+      lorentzianSymanzikR d t s m i j +
+        if (inC2 i ∧ inC3 j) ∨ (inC3 i ∧ inC2 j) then mk ^ 2 / 2 else 0
+    else if onLoop i ∧ ¬ onLoop j then b j / 2
+    else if ¬ onLoop i ∧ onLoop j then b i / 2
+    else 0
+
+/-- **GRAPH-LEVEL 2-LOOP CONTRACTION-SHIFTED INERTIA THEOREM (All `E`, All `d`, All Masses):**
+    For EVERY 2-loop theta (or figure-eight, when `inC3 = ∅`) graph in Minkowski
+    spacetime `ℝ^{1,d}` with disjoint cycle chains `C₂, C₃`, arbitrary dual momenta
+    `(t, s)`, arbitrary masses `m`, arbitrary shifted bridge coefficients `b`, and
+    arbitrary differentiated-edge mass `mk`, the contraction-shifted Euler slice
+    `D_k = F_{G \ e_k}^{1,d} + m_k^2 U_{G / e_k}` admits an exact rank-2-minus-PSD
+    decomposition (`HasInertiaTwoDecomp`, hence `n_+(D_k) ≤ 2`)!
+
+    Algebraic core:
+      `m_k^2 S_2 S_3 = (m_k^2 / 4) * (S_2 + S_3)^2 - (m_k^2 / 4) * (S_2 - S_3)^2`
+    absorbs the positive rank-1 square into `2 R(α) (S_2 + S_3)` and sends the negative
+    square into `-W ≼ 0`. -/
+theorem two_loop_theta_contraction_slice_inertia_two {E : ℕ} (d : ℕ)
+    (inC2 inC3 : Fin E → Prop) [DecidablePred inC2] [DecidablePred inC3]
+    (hDisj : ∀ e : Fin E, ¬ (inC2 e ∧ inC3 e))
+    (t : Fin E → ℝ) (s : Fin E → Fin d → ℝ) (m b : Fin E → ℝ) (mk : ℝ) :
+    HasInertiaTwoDecomp (twoLoopThetaSliceR d inC2 inC3 t s m b mk) := by
+  let onLoop : Fin E → Prop := fun e => inC2 e ∨ inC3 e
+  let Svec : Fin E → ℝ := fun e => if onLoop e then 1 else 0
+  let Dvec : Fin E → ℝ := fun e => if inC2 e then 1 else if inC3 e then -1 else 0
+  let q : Fin E → ℝ := fun i => t i ^ 2 - ∑ a : Fin d, s i a ^ 2
+  let Rvec : Fin E → ℝ := fun i =>
+    if onLoop i then (m i ^ 2 - q i) / 2 + mk ^ 2 / 8 else b i / 2
+  let x : Fin E → ℝ := fun i => (Rvec i + Svec i) / Real.sqrt 2
+  let y : Fin E → ℝ := fun i => if onLoop i then t i else 0
+  let W : Matrix (Fin E) (Fin E) ℝ :=
+    Matrix.of fun i j =>
+      ((Rvec i - Svec i) / Real.sqrt 2) * ((Rvec j - Svec j) / Real.sqrt 2) +
+      (mk / 2 * Dvec i) * (mk / 2 * Dvec j) +
+      ∑ a : Fin d, (if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)
+  have hW_sym : W.IsHermitian := by
+    ext i j
+    simp only [W, Matrix.conjTranspose_apply, Matrix.of_apply, star_trivial]
+    have hsp : (∑ a : Fin d, (if onLoop j then s j a else 0) * (if onLoop i then s i a else 0)) =
+        ∑ a : Fin d, (if onLoop i then s i a else 0) * (if onLoop j then s j a else 0) :=
+      Finset.sum_congr rfl fun a _ => mul_comm _ _
+    rw [hsp]; ring
+  have hW_psd : IsPSDR W := by
+    refine ⟨hW_sym, fun v => ?_⟩
+    have hsq : ∀ w : Fin E → ℝ,
+        (∑ i : Fin E, ∑ j : Fin E, v i * (w i * w j) * v j) = (∑ i : Fin E, v i * w i) ^ 2 := by
+      intro w
+      have h1 : ∀ i j : Fin E, v i * (w i * w j) * v j = (v i * w i) * (v j * w j) := fun i j => by ring
+      simp_rw [h1]
+      rw [sq, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+    have hq : quadFormR W v =
+        (∑ i, v i * ((Rvec i - Svec i) / Real.sqrt 2)) ^ 2 +
+        (∑ i, v i * (mk / 2 * Dvec i)) ^ 2 +
+        ∑ a : Fin d, (∑ i, v i * (if onLoop i then s i a else 0)) ^ 2 := by
+      unfold quadFormR
+      simp only [W, Matrix.of_apply]
+      have hsplit : ∀ i j : Fin E,
+          v i * (((Rvec i - Svec i) / Real.sqrt 2) * ((Rvec j - Svec j) / Real.sqrt 2) +
+                 (mk / 2 * Dvec i) * (mk / 2 * Dvec j) +
+                 ∑ a : Fin d, (if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)) * v j =
+          v i * (((Rvec i - Svec i) / Real.sqrt 2) * ((Rvec j - Svec j) / Real.sqrt 2)) * v j +
+          v i * ((mk / 2 * Dvec i) * (mk / 2 * Dvec j)) * v j +
+          ∑ a : Fin d, v i * ((if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)) * v j := by
+        intro i j
+        rw [mul_add, mul_add, add_mul, add_mul, Finset.mul_sum, Finset.sum_mul]
+      simp_rw [hsplit, Finset.sum_add_distrib]
+      rw [hsq, hsq]
+      congr 1
+      calc
+        (∑ i, ∑ j, ∑ a : Fin d, v i * ((if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)) * v j)
+          = ∑ i, ∑ a : Fin d, ∑ j, v i * ((if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)) * v j :=
+              Finset.sum_congr rfl fun i _ => Finset.sum_comm
+        _ = ∑ a : Fin d, ∑ i, ∑ j, v i * ((if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)) * v j :=
+              Finset.sum_comm
+        _ = ∑ a : Fin d, (∑ i, v i * (if onLoop i then s i a else 0)) ^ 2 :=
+              Finset.sum_congr rfl fun a _ => hsq _
+    rw [hq]
+    exact add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _))
+      (Finset.sum_nonneg fun a _ => sq_nonneg _)
+  refine ⟨x, y, W, hW_psd, fun i j => ?_⟩
+  have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hxy_diff : x i * x j - ((Rvec i - Svec i) / Real.sqrt 2) * ((Rvec j - Svec j) / Real.sqrt 2) =
+      Rvec i * Svec j + Svec i * Rvec j := by
+    dsimp only [x]
+    have hmul : ((Rvec i + Svec i) / Real.sqrt 2) * ((Rvec j + Svec j) / Real.sqrt 2) -
+        ((Rvec i - Svec i) / Real.sqrt 2) * ((Rvec j - Svec j) / Real.sqrt 2) =
+        (2 * (Rvec i * Svec j + Svec i * Rvec j)) / (Real.sqrt 2) ^ 2 := by ring
+    rw [hmul, hsq2]; ring
+  simp only [twoLoopThetaSliceR, W, Matrix.of_apply]
+  -- Simplify RHS using `hxy_diff`
+  have hrhs : x i * x j + y i * y j -
+      (((Rvec i - Svec i) / Real.sqrt 2) * ((Rvec j - Svec j) / Real.sqrt 2) +
+       (mk / 2 * Dvec i) * (mk / 2 * Dvec j) +
+       ∑ a : Fin d, (if onLoop i then s i a else 0) * (if onLoop j then s j a else 0)) =
+      (Rvec i * Svec j + Svec i * Rvec j) + y i * y j -
+      (mk ^ 2 / 4) * (Dvec i * Dvec j) -
+      ∑ a : Fin d, (if onLoop i then s i a else 0) * (if onLoop j then s j a else 0) := by
+    linarith [hxy_diff]
+  rw [hrhs]
+  have hsp : ∑ a : Fin d, (s i a - s j a) ^ 2 =
+      (∑ a : Fin d, s i a ^ 2) + (∑ a : Fin d, s j a ^ 2) - 2 * ∑ a : Fin d, s i a * s j a := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun a _ => by ring
+  by_cases hi2 : inC2 i <;> by_cases hi3 : inC3 i
+  · exact absurd ⟨hi2, hi3⟩ (hDisj i)
+  · by_cases hj2 : inC2 j <;> by_cases hj3 : inC3 j
+    · exact absurd ⟨hj2, hj3⟩ (hDisj j)
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y, lorentzianSymanzikR,
+        Matrix.of_apply, q, true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+      rw [hsp]; ring
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y, lorentzianSymanzikR,
+        Matrix.of_apply, q, true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+      rw [hsp]; ring
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y,
+        true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte,
+        mul_zero, Finset.sum_const_zero]
+      ring
+  · by_cases hj2 : inC2 j <;> by_cases hj3 : inC3 j
+    · exact absurd ⟨hj2, hj3⟩ (hDisj j)
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y, lorentzianSymanzikR,
+        Matrix.of_apply, q, true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+      rw [hsp]; ring
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y, lorentzianSymanzikR,
+        Matrix.of_apply, q, true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte]
+      rw [hsp]; ring
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y,
+        true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte,
+        mul_zero, Finset.sum_const_zero]
+      ring
+  · by_cases hj2 : inC2 j <;> by_cases hj3 : inC3 j
+    · exact absurd ⟨hj2, hj3⟩ (hDisj j)
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y,
+        true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte,
+        zero_mul, Finset.sum_const_zero]
+      ring
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y,
+        true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte,
+        zero_mul, Finset.sum_const_zero]
+      ring
+    · simp only [onLoop, hi2, hi3, hj2, hj3, Rvec, Svec, Dvec, y,
+        true_or, or_true, false_or, or_false, and_self, and_false,
+        false_and, not_true_eq_false, not_false_eq_true, ↓reduceIte,
+        zero_mul, mul_zero, Finset.sum_const_zero]
+      ring
+
 end InertiaTwoMathlib

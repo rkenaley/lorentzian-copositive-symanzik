@@ -537,4 +537,112 @@ theorem ads3_golden_ratio_exact_horn_H5 (R : ℝ) (hR : 0 < R) :
     (by dsimp only [phi, psi, c1, c2]; linear_combination -(1 / 4) * hs5_sq)
     (by dsimp only [phi, psi, c1, c2]; linear_combination (1 / 4) * hs5_sq)
 
+--------------------------------------------------------------------------------
+-- Section 4. Single Causal Poincaré Patch of AdS_4: Exact Rational Horn-Gap Witness
+--------------------------------------------------------------------------------
+
+/-- **EXACT RATIONAL SINGLE-POINCARÉ-PATCH `AdS_4` HORN-GAP THEOREM (`m = 10 R > R`):**
+    Resolves Open Question A4 formally: for EVERY curvature radius `R > 0`, five explicit
+    rational points `(z_k, t_k, x_k)` inside a SINGLE causal Poincaré patch of `AdS_4 ⊂ ℝ^{2,3}`
+    (`z_k > 0`, equivalently `X_{-1}(k) - X_1(k) = R / z_k > 0` for all `k : Fin 5`)
+    with equal mass `m = 10 R` lie on the `AdS_4` hyperboloid and produce a chordal
+    Symanzik matrix `Y^{AdS_4}` satisfying:
+      1. `Y^{AdS_4} ≥ (53777711 / 578000) R^2 • H_5` entrywise  ⇒  `IsCoposR Y^{AdS_4}`,
+      2. `⟨X_H, Y^{AdS_4}⟩ = -(75528641 / 289000) R^2 < 0`      ⇒  `¬ IsSPNR Y^{AdS_4}`! -/
+theorem ads4_single_poincare_patch_exact_horn_gap (R : ℝ) (hR : 0 < R) :
+    ∃ (Xm1 X0 : Fin 5 → ℝ) (Xs : Fin 5 → Fin 3 → ℝ),
+      (∀ k : Fin 5, (Xm1 k) ^ 2 + (X0 k) ^ 2 - ∑ a : Fin 3, (Xs k a) ^ 2 = R ^ 2) ∧
+      (∀ k : Fin 5, 0 < Xm1 k - Xs k 0) ∧
+      IsCoposR (antiDeSitterSymanzikR 3 Xm1 X0 Xs (fun _ => 10 * R)) ∧
+      ¬ IsSPNR (antiDeSitterSymanzikR 3 Xm1 X0 Xs (fun _ => 10 * R)) := by
+  -- Dimensionless rational Poincaré coordinates `(z_k, t_k, x1_k, x2_k)` (all `z_k > 0`):
+  let z : Fin 5 → ℝ := fun k => match k.1 with | 1 => 1 / 1000 | _ => 1
+  let t : Fin 5 → ℝ := fun k => match k.1 with
+    | 0 => 0
+    | 1 => 20 / 17
+    | 2 => 40 / 17
+    | 3 => -250
+    | _ => 250 + 40 / 17
+  let x1 : Fin 5 → ℝ := fun k => match k.1 with | 3 => 35 / 2 | 4 => 35 / 2 | _ => 0
+  let x2 : Fin 5 → ℝ := fun k => match k.1 with | 3 => 17067 / 68 | 4 => -(17067 / 68) | _ => 0
+  -- Standard Poincaré-to-embedding map into `AdS_4 ⊂ ℝ^{2,3}` scaled by `R`:
+  let xsq : Fin 5 → ℝ := fun k => -(t k) ^ 2 + (x1 k) ^ 2 + (x2 k) ^ 2
+  let Xm1 : Fin 5 → ℝ := fun k => R * ((z k) ^ 2 + 1 + xsq k) / (2 * z k)
+  let X0  : Fin 5 → ℝ := fun k => R * (t k) / z k
+  let Xs  : Fin 5 → Fin 3 → ℝ := fun k a => match a.1 with
+    | 0 => R * ((z k) ^ 2 - 1 + xsq k) / (2 * z k)
+    | 1 => R * (x1 k) / z k
+    | _ => R * (x2 k) / z k
+  have hR2 : 0 < R ^ 2 := sq_pos_of_pos hR
+  have hz_pos : ∀ k : Fin 5, 0 < z k := by
+    intro k; fin_cases k <;> dsimp only [z] <;> norm_num
+  have hHyp : ∀ k : Fin 5, (Xm1 k) ^ 2 + (X0 k) ^ 2 - ∑ a : Fin 3, (Xs k a) ^ 2 = R ^ 2 := by
+    intro k
+    rw [Fin.sum_univ_three]
+    have hzk : z k ≠ 0 := ne_of_gt (hz_pos k)
+    dsimp only [Xm1, X0, Xs, xsq]
+    field_simp [hzk]
+    ring
+  have hPatch : ∀ k : Fin 5, 0 < Xm1 k - Xs k 0 := by
+    intro k
+    have hzk : z k ≠ 0 := ne_of_gt (hz_pos k)
+    have heq : Xm1 k - Xs k 0 = R / z k := by
+      dsimp only [Xm1, Xs]
+      field_simp [hzk]
+      ring
+    rw [heq]
+    exact div_pos hR (hz_pos k)
+  -- Express `Y_{ij}` in terms of dimensionless Poincaré matrix `Y0 i j`:
+  let Y0 : Matrix (Fin 5) (Fin 5) ℝ := Matrix.of fun i j =>
+    100 + ((z i - z j) ^ 2 + (x1 i - x1 j) ^ 2 + (x2 i - x2 j) ^ 2 - (t i - t j) ^ 2) /
+          (2 * z i * z j)
+  have hY_eq : antiDeSitterSymanzikR 3 Xm1 X0 Xs (fun _ => 10 * R) = (R ^ 2) • Y0 := by
+    ext i j
+    rw [ads_symanzik_chordal_eq 3 R Xm1 X0 Xs (fun _ => 10 * R) hHyp i j]
+    rw [Fin.sum_univ_three]
+    simp only [Matrix.smul_apply, smul_eq_mul, Y0, Matrix.of_apply]
+    have hzi : z i ≠ 0 := ne_of_gt (hz_pos i)
+    have hzj : z j ≠ 0 := ne_of_gt (hz_pos j)
+    dsimp only [Xm1, X0, Xs, xsq]
+    field_simp [hzi, hzj]
+    ring
+  -- Certify entrywise dominance `Y0 i j ≥ (53777711 / 578000) * hornH5R i j`!
+  let c0 : ℝ := 53777711 / 578000
+  have hdom : ∀ i j : Fin 5, c0 * hornH5R i j ≤ Y0 i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;>
+      dsimp only [c0, hornH5R, cycDist5, Y0, Matrix.of_apply, z, t, x1, x2] <;> norm_num
+  have hCop : IsCoposR (antiDeSitterSymanzikR 3 Xm1 X0 Xs (fun _ => 10 * R)) := by
+    refine ⟨antiDeSitterSymanzikR_isHermitian 3 Xm1 X0 Xs (fun _ => 10 * R), fun a ha => ?_⟩
+    rw [hY_eq]
+    have hq_sc : quadFormR ((R ^ 2) • Y0) a = R ^ 2 * quadFormR Y0 a := by
+      simp only [quadFormR, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    rw [hq_sc]
+    have hq_ge : c0 * quadFormR hornH5R a ≤ quadFormR Y0 a := by
+      simp only [quadFormR, Finset.mul_sum]
+      refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+      have h1 := hdom i j
+      have hij : 0 ≤ a i * a j := mul_nonneg (ha i) (ha j)
+      nlinarith
+    have hc0_nn : 0 ≤ c0 := by dsimp only [c0]; norm_num
+    have hH_nn : 0 ≤ quadFormR hornH5R a := hornH5R_isCopos.2 a ha
+    exact mul_nonneg (le_of_lt hR2) (le_trans (mul_nonneg hc0_nn hH_nn) hq_ge)
+  have hNotSPN : ¬ IsSPNR (antiDeSitterSymanzikR 3 Xm1 X0 Xs (fun _ => 10 * R)) := by
+    rw [hY_eq]
+    apply hornDualXH_not_spn
+    have hdot_sc :
+        (∑ i : Fin 5, ∑ j : Fin 5, hornDualXH i j * ((R ^ 2) • Y0) i j) =
+          R ^ 2 * (∑ i : Fin 5, ∑ j : Fin 5, hornDualXH i j * Y0 i j) := by
+      simp only [Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    rw [hdot_sc]
+    have hdot0 : (∑ i : Fin 5, ∑ j : Fin 5, hornDualXH i j * Y0 i j) = -(75528641 / 289000) := by
+      simp only [Fin.sum_univ_five]
+      dsimp only [hornDualXH, cycDist5, Y0, Matrix.of_apply, z, t, x1, x2]
+      norm_num
+    rw [hdot0]
+    nlinarith [hR2]
+  exact ⟨Xm1, X0, Xs, hHyp, hPatch, hCop, hNotSPN⟩
+
 end InertiaTwoMathlib
